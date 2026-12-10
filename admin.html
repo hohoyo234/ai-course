@@ -214,6 +214,9 @@ h2::before { content: ""; display: inline-block; width: 14px; height: 3px; borde
 .drow input[type=date] { width: auto; padding: 7px 10px; font-size: 15px; }
 .drow .wd { color: var(--muted); font-size: 14px; min-width: 2.5em; }
 .drow .rm { margin-left: auto; text-decoration: none; padding: 4px 6px; }
+.admin-note { margin: 20px 0 0; }
+.picker label.opt { cursor: pointer; }
+.picker .opt .tick { font-weight: 500; }
 
 </style>
 </head>
@@ -238,10 +241,12 @@ window.AI_COURSE = {
   //              supabase/ai-course-setup.sql has been run.
   backend: 'demo',
 
-  // First lesson date (Jane, 2026-12-10: next Wednesday). Each class then
-  // meets once a week on its own weekday from this date. Teachers can change
-  // it on the teachers' page before publishing.
-  startDate: '2026-12-16',
+  // Class times offered until the teachers save their own on the teachers'
+  // page. Jane, 2026-12-10: next Wednesday from 1:00 (Tuesday 5pm is too late).
+  // Parents can only tick these. Each class repeats weekly from its date.
+  options: [
+    { id: '2026-12-16T13:00', date: '2026-12-16', start: 13 * 60, end: 13 * 60 + 150 },
+  ],
 
   lessonMinutes: 150,     // 2.5 hours (Jane, 2026-12-10)
   maxClass: 8,            // 6–8 children a class (Jane, 2026-12-10)
@@ -249,12 +254,6 @@ window.AI_COURSE = {
   ages: '10–15',          // Jane, 2026-12-10
   earliest: 8 * 60,       // the time pickers run 8:00 …
   latest: 20 * 60,        // … to 8:00 pm
-  // Teachers. "required" = a class can only be at a time this person is free.
-  teachers: [
-    { id: 'jane',  name: 'Jane',  role: 'teacher',   required: true },
-    { id: 'haydn', name: 'Haydn', role: 'assistant', required: true },
-  ],
-
   // What every child brings, every lesson.
   bringAlways: {
     zh: ['笔记本电脑或平板（电脑更好）', '充电器', '一瓶水'],
@@ -325,7 +324,7 @@ window.AI_COURSE.previewDemo = true;
 
 </script>
   <script>
-/* ===== AI course: language, time formatting and the "when are you free" picker ===== */
+/* ===== AI course: language, dates and time formatting ===== */
 (function () {
   const C = window.AI_COURSE;
   const T = {
@@ -334,7 +333,7 @@ window.AI_COURSE.previewDemo = true;
       days: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
       daysLong: ['星期一', '星期二', '星期三', '星期四', '星期五', '星期六', '星期日'],
       every: '每', am: '上午', pm: '下午', noon: '中午',
-      from: '从', until: '到', free: '有空',
+      
       eyebrow: '小班 AI 课',
       navLessons: '课程', navBook: '报名',
       title: '孩子的 AI 课',
@@ -344,7 +343,7 @@ window.AI_COURSE.previewDemo = true;
       ctaBook: '填有空的时间', ctaLessons: '看每堂课学什么',
       howTitle: '怎么报名',
       how: [
-        ['填时间', '勾出有空的时间。'],
+        ['选时间', '从老师给的时间里勾。'],
         ['自动排课', '系统找出大家都能来的时间。'],
         ['看结果', '用自己的链接看上课时间。'],
       ],
@@ -362,12 +361,12 @@ window.AI_COURSE.previewDemo = true;
       childName: '孩子的名字或昵称', childNamePh: '例如 Abby',
       age: '年龄或年级', agePh: '例如 12 岁 / Year 7',
       contact: '家长的联系方式', contactPh: '微信、电话或邮箱',
-      availTitle: '每周哪些时间有空？',
-      availHint: (h) => `每段至少 ${h} 小时。`,
+      availTitle: '哪些时间能来？', noOptions: '老师还没放上课时间。',
+      availHint: '可以多选。之后每周同一时间上课。',
       consent: '我是家长/监护人，同意下面的资料说明。',
       submit: '提交', saving: '正在保存…', saveChanges: '保存修改',
       errName: '请填孩子的名字或昵称', errAge: '请填年龄或年级', errContact: '请填一个联系方式',
-      errAvail: '请至少勾一天，并且时间段至少 {h} 小时', errConsent: '请先勾选同意', errSave: '没保存成功，请再试一次：',
+      errAvail: '请至少勾一个时间', errConsent: '请先勾选同意', errSave: '没保存成功，请再试一次：',
       demoOff: '报名还没开放。',
       demoOn: '演示版：资料只存在这台设备上。',
       thanksTitle: '收到了，谢谢！',
@@ -387,14 +386,13 @@ window.AI_COURSE.previewDemo = true;
         '可以随时改或删；课程结束后删除。',
       ],
       footer: '有问题请直接联系 Jane 老师', brand: 'AI 课',
-      timesSummaryNone: '没填',
     },
     en: {
       lang: '中文',
       days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
       daysLong: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
       every: 'Every ', am: 'am', pm: 'pm', noon: 'pm',
-      from: 'from', until: 'to', free: 'Free',
+      
       eyebrow: 'Small-group AI course',
       navLessons: 'Lessons', navBook: 'Book',
       title: 'AI for Kids',
@@ -404,7 +402,7 @@ window.AI_COURSE.previewDemo = true;
       ctaBook: 'Pick your times', ctaLessons: 'See the lessons',
       howTitle: 'How booking works',
       how: [
-        ['Pick times', 'Tick when you’re free.'],
+        ['Pick times', 'Tick the times that work.'],
         ['We plan it', 'We find a time that suits everyone.'],
         ['See your time', 'Open your link to see it.'],
       ],
@@ -422,12 +420,12 @@ window.AI_COURSE.previewDemo = true;
       childName: 'Child’s name or nickname', childNamePh: 'e.g. Abby',
       age: 'Age or year level', agePh: 'e.g. 12 / Year 7',
       contact: 'Parent contact', contactPh: 'WeChat, phone or email',
-      availTitle: 'When are they free each week?',
-      availHint: (h) => `At least ${h} hours each.`,
+      availTitle: 'Which times can they come?', noOptions: 'No class times yet.',
+      availHint: 'Tick all that work. Classes then repeat weekly.',
       consent: 'I’m the parent/guardian and agree to the privacy note below.',
       submit: 'Send', saving: 'Saving…', saveChanges: 'Save changes',
       errName: 'Please enter your child’s name or nickname', errAge: 'Please enter an age or year level', errContact: 'Please enter one way to contact you',
-      errAvail: 'Please tick at least one day with at least {h} hours free', errConsent: 'Please tick the agreement first', errSave: 'Couldn’t save — please try again: ',
+      errAvail: 'Please tick at least one time', errConsent: 'Please tick the agreement first', errSave: 'Couldn’t save — please try again: ',
       demoOff: 'Booking isn’t open yet.',
       demoOn: 'Demo: answers stay on this device.',
       thanksTitle: 'Got it, thank you!',
@@ -447,7 +445,6 @@ window.AI_COURSE.previewDemo = true;
         'Change or delete any time; deleted when the course ends.',
       ],
       footer: 'Questions? Contact Jane directly', brand: 'AI for Kids',
-      timesSummaryNone: 'none',
     },
   };
 
@@ -483,142 +480,64 @@ window.AI_COURSE.previewDemo = true;
   }
   const span = (s) => `${t('every')}${t('daysLong')[s.day]} ${time(s.start)} – ${time(s.end)}`;
 
-  function availSummary(avail) {
-    const parts = [];
-    for (let d = 0; d < 7; d++) (avail && avail[d] || []).forEach(r => parts.push(`${t('days')[d]} ${time(r[0])}–${time(r[1])}`));
-    return parts.length ? parts.join(lang === 'zh' ? '，' : ', ') : t('timesSummaryNone');
-  }
-  const longEnough = (avail) => Object.keys(avail || {}).some(d => (avail[d] || []).some(r => r[1] - r[0] >= C.lessonMinutes));
-
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  /* The weekly picker: a row per day, a tick and a from/until pair. */
-  function picker(el, initial) {
-    const opts = [];
-    for (let m = C.earliest; m <= C.latest; m += 30) opts.push(m);
-    const option = (m, sel) => `<option value="${m}"${m === sel ? ' selected' : ''}>${time(m)}</option>`;
-    const rows = [];
-    for (let d = 0; d < 7; d++) {
-      const r = (initial && initial[d] && initial[d][0]) || null;
-      const from = r ? r[0] : 15 * 60, until = r ? r[1] : Math.min(C.latest, 15 * 60 + C.lessonMinutes);
-      rows.push(`<div class="day${r ? ' on' : ''}" data-day="${d}">
-        <label class="tick"><input type="checkbox" aria-label="${t('daysLong')[d]}"${r ? ' checked' : ''}><span>${t('days')[d]}</span></label>
-        <span class="range">
-          <span class="lbl">${t('from')}</span><select class="from" aria-label="${t('days')[d]} ${t('from')}">${opts.map(m => option(m, from)).join('')}</select>
-          <span class="lbl">${t('until')}</span><select class="until" aria-label="${t('days')[d]} ${t('until')}">${opts.map(m => option(m, until)).join('')}</select>
-        </span>
-      </div>`);
-    }
-    el.innerHTML = rows.join('');
-    el.querySelectorAll('.day').forEach(row => {
-      const cb = row.querySelector('input'), from = row.querySelector('.from'), until = row.querySelector('.until');
-      cb.addEventListener('change', () => row.classList.toggle('on', cb.checked));
-      from.addEventListener('change', () => {
-        if (+until.value <= +from.value) until.value = String(Math.min(C.latest, +from.value + C.lessonMinutes));
-      });
-    });
-    return {
-      value() {
-        const out = {};
-        el.querySelectorAll('.day').forEach(row => {
-          if (!row.querySelector('input').checked) return;
-          const f = +row.querySelector('.from').value, u = +row.querySelector('.until').value;
-          if (u > f) out[row.dataset.day] = [[f, u]];
-        });
-        return out;
-      },
-    };
-  }
-
-  window.CourseUI = { T, t, pick, time, span, useLang, parseDate, isoOf, lessonDates, dateLabel, availSummary, longEnough, esc, picker, hours, setLang, get lang() { return lang; } };
+  window.CourseUI = { T, t, pick, time, span, useLang, parseDate, isoOf, lessonDates, dateLabel, esc, hours, setLang, get lang() { return lang; } };
 })();
 
 </script>
   <script>
-/* ===== AI course: automatic class times =====
-   Everyone (teacher, assistant, each child) says which hours they are free on
-   each weekday. This finds weekly class times that every required teacher can
-   do, then puts the children into them, at most `maxClass` per class.
+/* ===== AI course: automatic classes =====
+   The teachers offer class times (a date and a start time). Each parent ticks
+   the offered times their child can come to. This puts every child into one of
+   the times they ticked, at most `maxClass` a class.
 
-   Availability shape: { "0": [[870, 1080]], "2": [[780, 1200]] }
-   key = weekday (0 Mon … 6 Sun), value = [from, until] in minutes after midnight.
+   A class starts on its date and repeats weekly, so two offered times on the
+   same weekday and hours (12/16 and 12/23, both Wed 1:00) can't both become
+   classes: the teachers would be in two places from the 23rd.
 
-   It is a plain rule-based planner, not a language model: the same answers in
-   always give the same classes out, so Jane can check why someone landed where.
+   Option:  { id: '2026-12-16T13:00', date: '2026-12-16', start: 780, end: 930 }
+   Student: { id, picks: ['2026-12-16T13:00', …] }
+
+   Plain rules, not a language model: the same answers in always give the same
+   classes out, so Jane can check why someone landed where.
 */
 (function (root) {
-  const DAY_MIN = 24 * 60;
-
-  // Is this person free for the whole of [start, end) on that day?
-  function freeFor(avail, day, start, end) {
-    const ranges = (avail && avail[day]) || [];
-    return ranges.some(r => r[0] <= start && r[1] >= end);
-  }
-
-  function hasAnyTime(avail) {
-    return !!avail && Object.keys(avail).some(d => (avail[d] || []).length);
-  }
-
   // 'YYYY-MM-DD' → 0 Mon … 6 Sun, read as a local date.
   function weekdayOf(iso) {
     const [y, m, d] = iso.split('-').map(Number);
     return (new Date(y, m - 1, d).getDay() + 6) % 7;
   }
+  const pad = (n) => String(n).padStart(2, '0');
+  const optionId = (date, start) => `${date}T${pad(Math.floor(start / 60))}:${pad(start % 60)}`;
 
-  // Classes repeat weekly, so two on the same weekday clash even when they
-  // start on different dates.
   function overlaps(a, b) {
     return a.day === b.day && a.start < b.end && b.start < a.end;
   }
 
   /**
    * @param {object} o
-   * @param {Array<{id,name,required,avail}>} o.teachers
-   * @param {Array<{id,name,avail}>} o.students
-   * @param {number} o.length     lesson length in minutes
-   * @param {number} [o.step]     how often a class may start, minutes
+   * @param {Array<{id,date,start,end}>} o.options  times the teachers offer
+   * @param {Array<{id,picks}>} o.students
    * @param {number} [o.maxClass] most children in one class
    * @returns {{ok, error?, sessions, unplaced, ranked}}
    */
   function plan(o) {
-    const length = o.length, step = o.step || 30, maxClass = o.maxClass || 8;
-    const teachers = o.teachers || [], students = o.students || [];
-    const required = teachers.filter(t => t.required);
-    if (!required.length) return { ok: false, error: 'no_teacher', sessions: [], unplaced: [], ranked: [] };
+    const maxClass = o.maxClass || 8, students = o.students || [];
+    const opts = (o.options || []).filter(x => x && x.date)
+      .slice().sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start);
+    if (!opts.length) return { ok: false, error: 'no_options', sessions: [], unplaced: [], ranked: [] };
 
-    // Teachers give either weekly times (avail) or dated times (dates:
-    // [{date:'2026-12-16', from, until}]). With dates, a class starts on one of
-    // those dates and repeats weekly; children are matched by its weekday.
-    const dated = required.some(t => Array.isArray(t.dates));
-    const slots = dated
-      ? [...new Set(required.flatMap(t => (t.dates || []).map(w => w.date)))].filter(Boolean).sort()
-          .map(date => ({ date, day: weekdayOf(date) }))
-      : [0, 1, 2, 3, 4, 5, 6].map(day => ({ date: null, day }));
-    const teacherFree = (t, slot, start, end) => dated
-      ? (t.dates || []).some(w => w.date === slot.date && w.from <= start && w.until >= end)
-      : freeFor(t.avail, slot.day, start, end);
+    const cands = opts.map((x, order) => ({
+      id: x.id, date: x.date, day: weekdayOf(x.date), start: x.start, end: x.end, order,
+      kids: students.filter(s => (s.picks || []).includes(x.id)).map(s => s.id),
+    }));
 
-    // Every start time all required teachers can do, with who else is free then.
-    const cands = [];
-    for (const slot of slots) {
-      const day = slot.day;
-      for (let start = 0; start + length <= DAY_MIN; start += step) {
-        const end = start + length;
-        if (!required.every(t => teacherFree(t, slot, start, end))) continue;
-        cands.push({
-          day, date: slot.date, start, end, order: cands.length,
-          kids: students.filter(s => freeFor(s.avail, day, start, end)).map(s => s.id),
-          helpers: teachers.filter(t => !t.required && teacherFree(t, slot, start, end)).map(t => t.id),
-        });
-      }
-    }
-    if (!cands.length) return { ok: false, error: 'teachers_no_time', sessions: [], unplaced: students.map(s => ({ id: s.id, reason: 'no_overlap' })), ranked: [] };
-
-    // How many possible class times each child has. Children with few options
-    // are placed first, so a flexible child never takes the last seat from one
-    // who could only come that once.
-    const options = {};
-    students.forEach(s => { options[s.id] = cands.filter(c => c.kids.includes(s.id)).length; });
+    // How many offered times each child ticked. Children with few choices are
+    // placed first, so a flexible child never takes the last seat from one who
+    // could only come that once.
+    const choices = {};
+    students.forEach(s => { choices[s.id] = cands.filter(c => c.kids.includes(s.id)).length; });
 
     const left = new Set(students.map(s => s.id));
     const sessions = [];
@@ -628,35 +547,24 @@ window.AI_COURSE.previewDemo = true;
         if (sessions.some(s => overlaps(s, c))) continue;
         const k = c.kids.filter(id => left.has(id));
         if (!k.length) continue;
-        const n = Math.min(maxClass, k.length);
-        // More children first; then the class that helps the hardest-to-place
-        // children most; then the earliest (date, or day of the week).
-        const urgency = k.reduce((sum, id) => sum + 1 / Math.max(1, options[id]), 0);
-        const score = [n, urgency, -c.order];
+        // More children first; then the time that helps the hardest-to-place
+        // children most; then the earliest.
+        const urgency = k.reduce((sum, id) => sum + 1 / Math.max(1, choices[id]), 0);
+        const score = [Math.min(maxClass, k.length), urgency, -c.order];
         if (!best || greater(score, bestScore)) { best = c; bestScore = score; }
       }
       if (!best) break;
       const chosen = best.kids.filter(id => left.has(id))
-        .sort((a, b) => options[a] - options[b]).slice(0, maxClass);
+        .sort((a, b) => choices[a] - choices[b]).slice(0, maxClass);
       chosen.forEach(id => left.delete(id));
-      sessions.push({ day: best.day, date: best.date, start: best.start, end: best.end, students: chosen, helpers: best.helpers });
+      sessions.push({ id: best.id, date: best.date, day: best.day, start: best.start, end: best.end, students: chosen });
     }
-    sessions.sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')) || a.day - b.day || a.start - b.start);
+    sessions.sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start);
 
-    const unplaced = [...left].map(id => {
-      const s = students.find(x => x.id === id);
-      return { id, reason: !hasAnyTime(s.avail) ? 'no_time' : options[id] === 0 ? 'no_overlap' : 'full' };
-    });
+    const unplaced = [...left].map(id => ({ id, reason: choices[id] === 0 ? 'no_time' : 'full' }));
 
-    // The best times overall (for "when can most people come?"), one per
-    // stretch: 2:30 and 3:00 with the same children count as one row.
-    const ranked = [];
-    [...cands].sort((a, b) => b.kids.length - a.kids.length || a.order - b.order)
-      .forEach(c => {
-        if (ranked.length >= 5 || !c.kids.length) return;
-        if (ranked.some(r => r.day === c.day && r.date === c.date && Math.abs(r.start - c.start) < length && r.kids.length === c.kids.length)) return;
-        ranked.push(c);
-      });
+    // How many children ticked each offered time, most first.
+    const ranked = cands.filter(c => c.kids.length).sort((a, b) => b.kids.length - a.kids.length || a.order - b.order);
 
     return { ok: true, sessions, unplaced, ranked };
   }
@@ -666,7 +574,7 @@ window.AI_COURSE.previewDemo = true;
     return false;
   }
 
-  const api = { plan, freeFor, hasAnyTime };
+  const api = { plan, weekdayOf, optionId };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CourseSchedule = api;
 })(typeof window !== 'undefined' ? window : this);
@@ -3005,8 +2913,8 @@ var qrcode = function() {
     child_name: String(d.child_name || '').trim().slice(0, 40),
     age: String(d.age || '').trim().slice(0, 20),
     contact: String(d.contact || '').trim().slice(0, 80),
-    avail: d.avail || {},
-    note: String(d.note || '').trim().slice(0, 300) || null,
+    // { picks: ['2026-12-16T13:00', …] } — the offered times this child can do
+    avail: { picks: ((d.avail && d.avail.picks) || []).map(String).slice(0, 40) },
   });
 
   const demo = {
@@ -3018,7 +2926,7 @@ var qrcode = function() {
     async mine(token) {
       const db = load(); const r = (db.signups || []).find(x => x.token === token);
       if (!r) return null;
-      return { ...clean(r), session: sessionOf(db.plan, r.id), published: !!db.plan, start_date: db.plan ? db.plan.startDate : null };
+      return { ...clean(r), session: sessionOf(db.plan, r.id), published: !!db.plan };
     },
     async update(token, d) {
       const db = load(); const r = (db.signups || []).find(x => x.token === token);
@@ -3030,32 +2938,27 @@ var qrcode = function() {
     async adminSession() { return { email: 'demo' }; },
     async adminSignIn() { return { email: 'demo' }; },
     async adminSignOut() {},
+    // The class times the teachers offer. Until they save their own, the ones
+    // in course.js (so a preview on another device still shows something).
+    async options() { const db = load(); return Array.isArray(db.options) ? db.options : C.options || []; },
     async adminLoad() {
       const db = load();
       return {
         signups: (db.signups || []).map(({ token, ...r }) => r),
-        teachers: db.teachers || [],
+        options: await demo.options(),
         plan: db.plan || null,
       };
     },
-    async adminSetTeacher(t) {
-      const db = load(); db.teachers = (db.teachers || []).filter(x => x.id !== t.id).concat([t]); save(db);
-    },
+    async adminSetOptions(list) { const db = load(); db.options = list; save(db); },
     async adminPublish(plan) { const db = load(); db.plan = plan; save(db); },
     async adminDelete(id) { const db = load(); db.signups = (db.signups || []).filter(x => x.id !== id); save(db); },
-    // Haydn's example from the WeChat group, so there is something to schedule.
+    // Sample children (names from Haydn's WeChat example), each ticking some
+    // of the offered times, so there is something to plan.
     async seed() {
-      const r =(d, f, u) => ({ [d]: [[f, u]] });
-      const kids = [
-        ['Abby', '11', { ...r(1, 870, 1080), ...r(2, 780, 1080) }],
-        ['Toby', 'Year 6', r(1, 870, 1050)],
-        ['Emma', '13', r(2, 780, 1020)],                       // violin on Tuesday
-        ['Esther', '12', { ...r(1, 900, 1080), ...r(2, 840, 1080) }],
-        ['Leo', '14', r(4, 600, 900)],                         // only Friday morning
-      ];
-      for (const [n, a, av] of kids) await demo.submit({ child_name: n, age: a, contact: '（示例）', avail: av });
-      // Jane, 2026-12-10: Tuesday is too late, use Wednesday from 1:00.
-      for (const t of C.teachers) await demo.adminSetTeacher({ ...t, dates: [{ date: C.startDate, from: 780, until: 1080 }] });
+      const opts = await demo.options(), ids = opts.map(o => o.id);
+      const kids = [['Abby', '11', ids], ['Toby', 'Year 6', ids.slice(0, 1)], ['Emma', '13', ids.slice(-1)],
+                    ['Esther', '12', ids], ['Leo', '14', []]];
+      for (const [n, a, picks] of kids) await demo.submit({ child_name: n, age: a, contact: '（示例）', avail: { picks } });
     },
     async reset() { try { localStorage.removeItem(KEY); } catch (e) {} },
   };
@@ -3089,8 +2992,9 @@ var qrcode = function() {
       return supa.adminSession();
     },
     adminSignOut: () => sb().auth.signOut(),
+    options: async () => (await rpc('course_options')) || [],
     adminLoad: () => rpc('course_admin_list'),
-    adminSetTeacher: (t) => rpc('course_admin_set_teacher', { p: t }),
+    adminSetOptions: (list) => rpc('course_admin_set_options', { p: list }),
     adminPublish: (plan) => rpc('course_admin_publish', { p_plan: plan }),
     adminDelete: (id) => rpc('course_admin_delete', { p_id: id }),
   };
@@ -3113,13 +3017,12 @@ var qrcode = function() {
   const { esc } = U;
   U.useLang('zh'); // the teachers' page is in Chinese, whatever the browser says
   const root = document.getElementById('admin');
-  const ROLE = { teacher: '老师', assistant: '助教' };
-  const REASON = { no_time: '没填时间', no_overlap: '时间和老师对不上', full: '能来的班都满了' };
-  let data = null, result = null, pickers = {};
+  const REASON = { no_time: '没勾任何时间', full: '勾的时间都满了' };
+  let data = null, optsBox = null;
 
   function loginHtml(msg) {
     return `<section><h2>老师登录</h2><form id="login" class="card" style="max-width:420px">
-      <p class="hint">用 Kitchen Jarvis 的账号登录。账号要先加进老师名单才能看到报名。</p>
+      <p class="hint">账号要先加进老师名单才能看到报名。</p>
       <div class="field"><label class="top" for="em">邮箱</label><input type="email" id="em" autocomplete="username"></div>
       <div class="field"><label class="top" for="pw">密码</label><input type="password" id="pw" autocomplete="current-password"></div>
       <button class="primary" type="submit">登录</button><p class="err" id="lerr">${esc(msg || '')}</p></form></section>`;
@@ -3129,7 +3032,7 @@ var qrcode = function() {
     let s = null;
     try { s = await S.adminSession(); } catch (e) { root.innerHTML = loginHtml(e.message); return wireLogin(); }
     if (!s) { root.innerHTML = loginHtml(); return wireLogin(); }
-    if (s.notAdmin) { root.innerHTML = `<section><p class="note">${esc(s.email)} 还不在老师名单里。请 Jane 在数据库的 course_admins 里加上这个邮箱。</p></section>`; showOut(); return; }
+    if (s.notAdmin) { root.innerHTML = `<section><p class="note">${esc(s.email)} 还不在老师名单里。</p></section>`; showOut(); return; }
     if (S.mode !== 'demo') showOut();
     await reload();
   }
@@ -3144,42 +3047,35 @@ var qrcode = function() {
 
   async function reload() {
     data = await S.adminLoad();
-    data.signups = data.signups || []; data.teachers = data.teachers || [];
-    result = null;
+    data.signups = data.signups || []; data.options = data.options || [];
     render();
   }
 
-  // Config gives who teaches; the saved row gives their times and "must be there".
-  const teacherRows = () => C.teachers.map(t => {
-    const saved = data.teachers.find(x => x.id === t.id) || {};
-    // Nothing saved yet: one row on the first lesson date, 1:00–6:00 pm (Jane: Wednesday from 1:00).
-    const dates = Array.isArray(saved.dates) ? saved.dates : [{ date: C.startDate, from: 13 * 60, until: 18 * 60 }];
-    return { ...t, required: saved.required != null ? saved.required : t.required, dates };
-  });
   const nameOf = (id) => { const s = data.signups.find(x => x.id === id); return s ? s.child_name : '（已删除）'; };
+  // "12月16日 周三 下午 1:00 – 下午 3:30"
+  const label = (o) => `${U.dateLabel(U.parseDate(o.date))} ${U.time(o.start)} – ${U.time(o.end)}`;
+  const picksOf = (s) => ((s.avail && s.avail.picks) || []).map(id => data.options.find(o => o.id === id)).filter(Boolean);
 
   function render() {
-    const demo = S.mode === 'demo';
     root.innerHTML = `
-      ${demo ? `<p class="note">演示模式：资料只在这台电脑的浏览器里。正式用之前，要先跑数据库 SQL，再把 course.js 里的 backend 改成 'supabase'。</p>` : ''}
-      <section><h2>1. 老师的时间</h2><div class="grid2">${teacherRows().map(t => `
-        <div class="card" data-t="${t.id}"><h3 style="margin:0 0 6px">${esc(t.name)} · ${ROLE[t.role] || t.role}</h3>
-          <label class="consent" style="margin:0 0 10px"><input type="checkbox" class="req"${t.required ? ' checked' : ''}><span>一定要在（只排这个人有空的时间）</span></label>
-          <p class="hint" style="margin:0 0 8px">哪几天、几点到几点可以上课：</p>
-          <div class="dates"></div>
-          <button type="button" class="link add" style="margin-top:6px">+ 加一天</button>
-          <div class="row" style="margin-top:10px"><button class="primary save" type="button">保存 ${esc(t.name)} 的时间</button><span class="hint saved"></span></div>
-        </div>`).join('')}</div></section>
+      ${S.mode === 'demo' ? `<p class="note admin-note">演示版：资料只存在这台电脑上。</p>` : ''}
+      <section><h2>1. 上课时间</h2>
+        <div class="card"><p class="hint" style="margin-top:0">家长只能从这些时间里选。每堂 ${U.hours()} 小时，之后每周同一时间上。</p>
+          <div id="opts" class="picker"></div>
+          <button type="button" class="link" id="addOpt" style="margin-top:8px">+ 加一个时间</button>
+          <div class="row" style="margin-top:12px"><button class="primary" id="saveOpts" type="button">保存上课时间</button><span class="hint" id="savedOpts"></span></div>
+        </div></section>
 
       <section><h2>2. 报名（${data.signups.length}）</h2>
-        ${data.signups.length ? `<div class="card tablewrap"><table><thead><tr><th>孩子</th><th>年龄/年级</th><th>家长联系</th><th>有空</th><th></th></tr></thead><tbody>
-        ${data.signups.map(s => `<tr><td>${esc(s.child_name)}</td><td>${esc(s.age)}</td><td>${esc(s.contact)}</td><td>${esc(U.availSummary(s.avail))}</td>
+        ${data.signups.length ? `<div class="card tablewrap"><table><thead><tr><th>孩子</th><th>年龄/年级</th><th>家长联系</th><th>能来的时间</th><th></th></tr></thead><tbody>
+        ${data.signups.map(s => `<tr><td>${esc(s.child_name)}</td><td>${esc(s.age)}</td><td>${esc(s.contact)}</td>
+          <td>${picksOf(s).map(o => esc(label(o))).join('<br>') || '<span class="hint">没勾</span>'}</td>
           <td><button class="link danger" data-del="${esc(s.id)}" type="button">删除</button></td></tr>`).join('')}
-        </tbody></table></div>` : `<div class="card hint">还没有人报名。把家长页面的链接或下面的二维码发给家长。</div>`}
+        </tbody></table></div>` : `<div class="card hint">还没有人报名。</div>`}
       </section>
 
       <section><h2>3. 自动排课</h2>
-        <div class="card"><p class="hint" style="margin-top:0">按每堂 ${U.hours()} 小时、一班最多 ${C.maxClass} 人，找出老师都有空、来的孩子最多的时间。时间段不够 ${U.hours()} 小时的不算。</p>
+        <div class="card"><p class="hint" style="margin-top:0">一班最多 ${C.maxClass} 人。</p>
           <div class="row"><button class="primary big" id="run" type="button">排课</button>
           ${data.plan ? `<span class="hint">上次发布：${esc(new Date(data.plan.published_at || Date.now()).toLocaleString())}</span>` : ''}</div></div>
         <div id="result"></div>
@@ -3188,29 +3084,62 @@ var qrcode = function() {
       <section><h2>4. 二维码</h2><div class="card grid2">
         <div><label class="top" for="qrurl">家长页面网址</label>
           <input type="text" id="qrurl" value="${esc(location.href.replace(/admin\.html.*$/, ''))}">
-          <p class="hint">网址换了（比如换成新域名）就改这里，二维码会跟着变。</p>
+          <p class="hint">换网址就改这里。</p>
           <button type="button" id="qrdl">下载二维码图片</button></div>
         <div id="qr"></div></div></section>
 
-      ${demo ? `<section><h2>演示工具</h2><div class="card row">
-        <button type="button" id="seed">放入示例（Haydn 群里的例子：Abby、Toby、Emma、Esther，再加一个只能周五的 Leo）</button>
+      ${S.mode === 'demo' ? `<section><h2>演示工具</h2><div class="card row">
+        <button type="button" id="seed">放入示例学生</button>
         <button type="button" class="danger" id="wipe">清空演示资料</button></div></section>` : ''}
     `;
     wire();
-    if (data.plan && data.plan.sessions) showResult({ ok: true, sessions: data.plan.sessions, unplaced: data.plan.unplaced || [], ranked: [], startDate: data.plan.startDate || C.startDate }, true);
+    if (data.plan && data.plan.sessions) showResult({ ok: true, sessions: data.plan.sessions, unplaced: data.plan.unplaced || [], ranked: [] }, true);
+  }
+
+  // Offered times: [date] 周三  从 [start]  到 3:30（auto）  ✕
+  function optionRows(list) {
+    const box = document.getElementById('opts');
+    const starts = [];
+    for (let m = C.earliest; m + C.lessonMinutes <= C.latest; m += 30) starts.push(m);
+    const wd = (iso) => { const d = U.parseDate(iso); return d ? U.T.zh.days[(d.getDay() + 6) % 7] : ''; };
+    function add(o) {
+      box.insertAdjacentHTML('beforeend', `<div class="day on drow">
+        <span class="tick"><input type="date" class="d" value="${esc(o.date || '')}" aria-label="日期"><span class="wd">${wd(o.date)}</span></span>
+        <span class="range"><span class="lbl">从</span><select class="from" aria-label="开始时间">${starts.map(m => `<option value="${m}"${m === o.start ? ' selected' : ''}>${U.time(m)}</option>`).join('')}</select>
+          <span class="lbl">到 <span class="to">${U.time(o.start + C.lessonMinutes)}</span></span></span>
+        <button type="button" class="link danger rm" aria-label="删掉这个时间">✕</button></div>`);
+      const r = box.lastElementChild, d = r.querySelector('.d'), f = r.querySelector('.from');
+      r.querySelector('.rm').onclick = () => r.remove();
+      d.onchange = () => { r.querySelector('.wd').textContent = wd(d.value); };
+      f.onchange = () => { r.querySelector('.to').textContent = U.time(+f.value + C.lessonMinutes); };
+    }
+    list.forEach(add);
+    document.getElementById('addOpt').onclick = () => {
+      // Next one: a week after the last, same start time.
+      const all = [...box.querySelectorAll('.drow')], last = all[all.length - 1];
+      const ld = last && U.parseDate(last.querySelector('.d').value);
+      if (ld) ld.setDate(ld.getDate() + 7);
+      add({ date: ld ? U.isoOf(ld) : (C.options[0] || {}).date || '', start: last ? +last.querySelector('.from').value : 13 * 60 });
+    };
+    return {
+      value: () => {
+        const seen = new Set();
+        return [...box.querySelectorAll('.drow')].map(r => {
+          const date = r.querySelector('.d').value, start = +r.querySelector('.from').value;
+          return { id: P.optionId(date, start), date, start, end: start + C.lessonMinutes };
+        }).filter(o => o.date && !seen.has(o.id) && seen.add(o.id))
+          .sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start);
+      },
+    };
   }
 
   function wire() {
-    pickers = {};
-    root.querySelectorAll('[data-t]').forEach(card => {
-      const t = teacherRows().find(x => x.id === card.dataset.t);
-      pickers[t.id] = datesPicker(card, t.dates);
-      card.querySelector('.save').onclick = async () => {
-        const row = { id: t.id, name: t.name, role: t.role, required: card.querySelector('.req').checked, dates: pickers[t.id].value() };
-        try { await S.adminSetTeacher(row); card.querySelector('.saved').textContent = '已保存'; data.teachers = data.teachers.filter(x => x.id !== t.id).concat([row]); }
-        catch (e) { card.querySelector('.saved').textContent = '没保存成功：' + e.message; }
-      };
-    });
+    optsBox = optionRows(data.options);
+    document.getElementById('saveOpts').onclick = async () => {
+      const list = optsBox.value(), msg = document.getElementById('savedOpts');
+      try { await S.adminSetOptions(list); data.options = list; msg.textContent = '已保存，家长页面会显示这些时间'; }
+      catch (e) { msg.textContent = '没保存成功：' + e.message; }
+    };
     root.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
       const s = data.signups.find(x => x.id === b.dataset.del);
       if (!confirm(`删除 ${s ? s.child_name : ''} 的报名？删除后找不回来。`)) return;
@@ -3221,88 +3150,50 @@ var qrcode = function() {
     q.oninput = drawQr; drawQr();
     document.getElementById('qrdl').onclick = downloadQr;
     const seed = document.getElementById('seed');
-    if (seed) seed.onclick = async () => { await S.seed(); reload(); };
+    if (seed) seed.onclick = async () => { await S.adminSetOptions(optsBox.value()); await S.seed(); reload(); };
     const wipe = document.getElementById('wipe');
     if (wipe) wipe.onclick = async () => { if (confirm('清空演示资料？')) { await S.reset(); reload(); } };
   }
 
-  // Teacher times as dated rows: [date] from [time] to [time] ✕
-  function datesPicker(card, rows) {
-    const box = card.querySelector('.dates');
-    box.classList.add('picker');
-    const opts = [];
-    for (let m = C.earliest; m <= C.latest; m += 30) opts.push(m);
-    const sel = (cls, v) => `<select class="${cls}">${opts.map(m => `<option value="${m}"${m === v ? ' selected' : ''}>${U.time(m)}</option>`).join('')}</select>`;
-    const wd = (iso) => { const d = U.parseDate(iso); return d ? U.T.zh.days[(d.getDay() + 6) % 7] : ''; };
-    function add(w) {
-      box.insertAdjacentHTML('beforeend', `<div class="day on drow">
-        <span class="tick"><input type="date" class="d" value="${esc(w.date || '')}" aria-label="日期"><span class="wd">${wd(w.date)}</span></span>
-        <span class="range"><span class="lbl">从</span>${sel('from', w.from)}<span class="lbl">到</span>${sel('until', w.until)}</span>
-        <button type="button" class="link danger rm" aria-label="删掉这一天">✕</button></div>`);
-      const r = box.lastElementChild, f = r.querySelector('.from'), u = r.querySelector('.until'), d = r.querySelector('.d');
-      r.querySelector('.rm').onclick = () => r.remove();
-      d.onchange = () => { r.querySelector('.wd').textContent = wd(d.value); };
-      f.onchange = () => { if (+u.value <= +f.value) u.value = String(Math.min(C.latest, +f.value + C.lessonMinutes)); };
-    }
-    rows.forEach(add);
-    // A new row: a week after the last one, same hours.
-    card.querySelector('.add').onclick = () => {
-      const all = [...box.querySelectorAll('.drow')], last = all[all.length - 1];
-      const ld = last && U.parseDate(last.querySelector('.d').value);
-      if (ld) ld.setDate(ld.getDate() + 7);
-      add({ date: ld ? U.isoOf(ld) : C.startDate, from: last ? +last.querySelector('.from').value : 13 * 60, until: last ? +last.querySelector('.until').value : 18 * 60 });
-    };
-    return {
-      value: () => [...box.querySelectorAll('.drow')].map(r => ({ date: r.querySelector('.d').value, from: +r.querySelector('.from').value, until: +r.querySelector('.until').value }))
-        .filter(w => w.date && w.until > w.from),
-    };
-  }
-
   function run() {
-    // Use what is on screen for the teachers, saved or not, so a quick
-    // "what if Haydn could do Thursday" doesn't need a save first.
-    const teachers = teacherRows().map(t => {
-      const card = root.querySelector(`[data-t="${t.id}"]`);
-      return { ...t, required: card.querySelector('.req').checked, dates: pickers[t.id].value() };
+    // The times on screen, saved or not, so "what if we add Thursday" needs no save first.
+    const r = P.plan({
+      options: optsBox.value(), maxClass: C.maxClass,
+      students: data.signups.map(s => ({ id: s.id, picks: (s.avail && s.avail.picks) || [] })),
     });
-    result = P.plan({
-      teachers, length: C.lessonMinutes, maxClass: C.maxClass,
-      students: data.signups.map(s => ({ id: s.id, name: s.child_name, avail: s.avail })),
-    });
-    showResult(result, false);
+    showResult(r, false);
   }
 
   function showResult(r, published) {
     const el = document.getElementById('result');
     if (!r.ok) {
-      el.innerHTML = `<div class="card note" style="margin-top:12px">${r.error === 'no_teacher' ? '至少要有一位老师勾「一定要在」。' : '老师们没有共同的空闲时间（要连续 ' + U.hours() + ' 小时）。请先填好、对齐老师的时间。'}</div>`;
+      el.innerHTML = `<div class="card note" style="margin-top:12px">先在上面加至少一个上课时间。</div>`;
       return;
     }
-    const tname = (id) => (C.teachers.find(t => t.id === id) || {}).name || id;
     const sessions = r.sessions.map((s, i) => `<div class="card session${s.students.length < C.idealMinClass ? ' small' : ''}">
         <h3>第 ${i + 1} 班：${esc(when(s))}</h3>
-        <div class="hint">${datesLine(s, r.startDate)}</div>
+        <div class="hint">${datesLine(s)}</div>
         <div>${s.students.length} 人：${s.students.map(id => esc(nameOf(id))).join('、')}</div>
         ${s.students.length < C.idealMinClass ? `<div class="hint">人数少于 ${C.idealMinClass} 人</div>` : ''}
-        ${(s.helpers || []).length ? `<div class="hint">也有空：${s.helpers.map(tname).join('、')}</div>` : ''}
       </div>`).join('');
-    const unplaced = r.unplaced.length ? `<div class="card" style="border-color:var(--accent)"><b>排不进去（${r.unplaced.length}）</b>
+    const unplaced = r.unplaced.length ? `<div class="card"><b>排不进去（${r.unplaced.length}）</b>
         <ul>${r.unplaced.map(u => `<li>${esc(nameOf(u.id))}：${REASON[u.reason] || u.reason}</li>`).join('')}</ul>
-        <p class="hint" style="margin:0">可以请家长多勾几个时间，或者老师多开一个时间，再排一次。</p></div>` : '';
-    const ranked = r.ranked && r.ranked.length ? `<div class="card"><b>大家最多能来的时间</b><table><tbody>
-        ${r.ranked.map(c => `<tr><td>${esc(when(c))}</td><td>${c.kids.length} 人能来</td></tr>`).join('')}</tbody></table></div>` : '';
+        <p class="hint" style="margin:0">可以多加一个上课时间，请家长再勾。</p></div>` : '';
+    const ranked = r.ranked && r.ranked.length ? `<div class="card"><b>每个时间有几个人勾</b><table><tbody>
+        ${r.ranked.map(c => `<tr><td>${esc(label(c))}</td><td>${c.kids.length} 人</td></tr>`).join('')}</tbody></table></div>` : '';
     const empty = !r.sessions.length && !r.unplaced.length ? `<div class="card hint">还没有报名，排不了。</div>` : '';
     el.innerHTML = `<div style="display:grid;gap:12px;margin-top:12px">
-      ${published ? `<p class="okbox" style="margin:0">这是已经发布给家长的结果。家长用自己的链接能看到上课时间。</p>` : ''}
+      ${published ? `<p class="okbox" style="margin:0">已经发布给家长。</p>` : ''}
       ${empty}${sessions}${unplaced}${ranked}
       ${!published && r.sessions.length ? `<div class="card"><div class="row"><button class="primary" id="pub" type="button">发布给家长</button>
-        <span class="hint">发布后，家长打开自己的链接就能看到上课时间。可以重新排、再发布。</span></div></div>` : ''}
-      ${r.sessions.length ? `<div class="card"><b>复制到微信群</b><p class="hint">只写孩子的名字和上课时间，不带联系方式。</p>
+        <span class="hint">家长打开自己的链接就能看到。</span></div></div>` : ''}
+      ${r.sessions.length ? `<div class="card"><b>复制到微信群</b><p class="hint">只有名字和时间，没有联系方式。</p>
         <textarea id="wx" readonly>${esc(wechatText(r))}</textarea><button type="button" id="wxcopy">复制</button></div>` : ''}
     </div>`;
     const pub = document.getElementById('pub');
     if (pub) pub.onclick = async () => {
-      const plan = { sessions: r.sessions.map(({ day, start, end, students, helpers }) => ({ day, start, end, students, helpers })), unplaced: r.unplaced, startDate: r.startDate, published_at: new Date().toISOString() };
+      const plan = { sessions: r.sessions.map(({ id, date, day, start, end, students }) => ({ id, date, day, start, end, students })),
+                     unplaced: r.unplaced, published_at: new Date().toISOString() };
       try { await S.adminPublish(plan); await reload(); } catch (e) { alert('没发布成功：' + e.message); }
     };
     const wxcopy = document.getElementById('wxcopy');
@@ -3313,25 +3204,21 @@ var qrcode = function() {
     };
   }
 
+  // "12月16日 周三起，每周 下午 1:00 – 下午 3:30"
+  const when = (s) => `${U.dateLabel(U.parseDate(s.date))}起，每周 ${U.time(s.start)} – ${U.time(s.end)}`;
   // "12/16、12/23 … 1/20（共 6 堂）"
-  // "12月16日 周三起，每周 下午 1:00 – 下午 3:30" for dated classes.
-  function when(s) {
-    const d = s.date && U.parseDate(s.date);
-    return d ? `${U.dateLabel(d)}起，每周 ${U.time(s.start)} – ${U.time(s.end)}` : U.span(s);
-  }
-  function datesLine(s, start) {
-    const ds = U.lessonDates(s.date || start || C.startDate, s.day, C.lessons.length);
-    return ds.length ? `${ds.map(d => `${d.getMonth() + 1}/${d.getDate()}`).join('、')}（共 ${ds.length} 堂）` : '';
+  function datesLine(s) {
+    const ds = U.lessonDates(s.date, s.day, C.lessons.length);
+    return `${ds.map(d => `${d.getMonth() + 1}/${d.getDate()}`).join('、')}（共 ${ds.length} 堂）`;
   }
   function wechatText(r) {
-    const lines = ['AI 课上课时间 / Class times', ''];
+    const lines = ['AI 课上课时间', ''];
     r.sessions.forEach((s, i) => {
       lines.push(`第 ${i + 1} 班 ${when(s)}`);
-      lines.push('  ' + datesLine(s, r.startDate));
+      lines.push('  ' + datesLine(s));
       lines.push('  ' + s.students.map(nameOf).join('、'));
     });
     lines.push('', '每堂课要带：' + C.bringAlways.zh.join('、'));
-    lines.push('看自己的上课时间、改时间：用报名时保存的链接。');
     return lines.join('\n');
   }
 

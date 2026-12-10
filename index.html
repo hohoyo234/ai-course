@@ -215,6 +215,9 @@ h2::before { content: ""; display: inline-block; width: 14px; height: 3px; borde
 .drow input[type=date] { width: auto; padding: 7px 10px; font-size: 15px; }
 .drow .wd { color: var(--muted); font-size: 14px; min-width: 2.5em; }
 .drow .rm { margin-left: auto; text-decoration: none; padding: 4px 6px; }
+.admin-note { margin: 20px 0 0; }
+.picker label.opt { cursor: pointer; }
+.picker .opt .tick { font-weight: 500; }
 
 </style>
 </head>
@@ -240,10 +243,12 @@ window.AI_COURSE = {
   //              supabase/ai-course-setup.sql has been run.
   backend: 'demo',
 
-  // First lesson date (Jane, 2026-12-10: next Wednesday). Each class then
-  // meets once a week on its own weekday from this date. Teachers can change
-  // it on the teachers' page before publishing.
-  startDate: '2026-12-16',
+  // Class times offered until the teachers save their own on the teachers'
+  // page. Jane, 2026-12-10: next Wednesday from 1:00 (Tuesday 5pm is too late).
+  // Parents can only tick these. Each class repeats weekly from its date.
+  options: [
+    { id: '2026-12-16T13:00', date: '2026-12-16', start: 13 * 60, end: 13 * 60 + 150 },
+  ],
 
   lessonMinutes: 150,     // 2.5 hours (Jane, 2026-12-10)
   maxClass: 8,            // 6–8 children a class (Jane, 2026-12-10)
@@ -251,12 +256,6 @@ window.AI_COURSE = {
   ages: '10–15',          // Jane, 2026-12-10
   earliest: 8 * 60,       // the time pickers run 8:00 …
   latest: 20 * 60,        // … to 8:00 pm
-  // Teachers. "required" = a class can only be at a time this person is free.
-  teachers: [
-    { id: 'jane',  name: 'Jane',  role: 'teacher',   required: true },
-    { id: 'haydn', name: 'Haydn', role: 'assistant', required: true },
-  ],
-
   // What every child brings, every lesson.
   bringAlways: {
     zh: ['笔记本电脑或平板（电脑更好）', '充电器', '一瓶水'],
@@ -327,7 +326,7 @@ window.AI_COURSE.previewDemo = true;
 
 </script>
   <script>
-/* ===== AI course: language, time formatting and the "when are you free" picker ===== */
+/* ===== AI course: language, dates and time formatting ===== */
 (function () {
   const C = window.AI_COURSE;
   const T = {
@@ -336,7 +335,7 @@ window.AI_COURSE.previewDemo = true;
       days: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
       daysLong: ['星期一', '星期二', '星期三', '星期四', '星期五', '星期六', '星期日'],
       every: '每', am: '上午', pm: '下午', noon: '中午',
-      from: '从', until: '到', free: '有空',
+      
       eyebrow: '小班 AI 课',
       navLessons: '课程', navBook: '报名',
       title: '孩子的 AI 课',
@@ -346,7 +345,7 @@ window.AI_COURSE.previewDemo = true;
       ctaBook: '填有空的时间', ctaLessons: '看每堂课学什么',
       howTitle: '怎么报名',
       how: [
-        ['填时间', '勾出有空的时间。'],
+        ['选时间', '从老师给的时间里勾。'],
         ['自动排课', '系统找出大家都能来的时间。'],
         ['看结果', '用自己的链接看上课时间。'],
       ],
@@ -364,12 +363,12 @@ window.AI_COURSE.previewDemo = true;
       childName: '孩子的名字或昵称', childNamePh: '例如 Abby',
       age: '年龄或年级', agePh: '例如 12 岁 / Year 7',
       contact: '家长的联系方式', contactPh: '微信、电话或邮箱',
-      availTitle: '每周哪些时间有空？',
-      availHint: (h) => `每段至少 ${h} 小时。`,
+      availTitle: '哪些时间能来？', noOptions: '老师还没放上课时间。',
+      availHint: '可以多选。之后每周同一时间上课。',
       consent: '我是家长/监护人，同意下面的资料说明。',
       submit: '提交', saving: '正在保存…', saveChanges: '保存修改',
       errName: '请填孩子的名字或昵称', errAge: '请填年龄或年级', errContact: '请填一个联系方式',
-      errAvail: '请至少勾一天，并且时间段至少 {h} 小时', errConsent: '请先勾选同意', errSave: '没保存成功，请再试一次：',
+      errAvail: '请至少勾一个时间', errConsent: '请先勾选同意', errSave: '没保存成功，请再试一次：',
       demoOff: '报名还没开放。',
       demoOn: '演示版：资料只存在这台设备上。',
       thanksTitle: '收到了，谢谢！',
@@ -389,14 +388,13 @@ window.AI_COURSE.previewDemo = true;
         '可以随时改或删；课程结束后删除。',
       ],
       footer: '有问题请直接联系 Jane 老师', brand: 'AI 课',
-      timesSummaryNone: '没填',
     },
     en: {
       lang: '中文',
       days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
       daysLong: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
       every: 'Every ', am: 'am', pm: 'pm', noon: 'pm',
-      from: 'from', until: 'to', free: 'Free',
+      
       eyebrow: 'Small-group AI course',
       navLessons: 'Lessons', navBook: 'Book',
       title: 'AI for Kids',
@@ -406,7 +404,7 @@ window.AI_COURSE.previewDemo = true;
       ctaBook: 'Pick your times', ctaLessons: 'See the lessons',
       howTitle: 'How booking works',
       how: [
-        ['Pick times', 'Tick when you’re free.'],
+        ['Pick times', 'Tick the times that work.'],
         ['We plan it', 'We find a time that suits everyone.'],
         ['See your time', 'Open your link to see it.'],
       ],
@@ -424,12 +422,12 @@ window.AI_COURSE.previewDemo = true;
       childName: 'Child’s name or nickname', childNamePh: 'e.g. Abby',
       age: 'Age or year level', agePh: 'e.g. 12 / Year 7',
       contact: 'Parent contact', contactPh: 'WeChat, phone or email',
-      availTitle: 'When are they free each week?',
-      availHint: (h) => `At least ${h} hours each.`,
+      availTitle: 'Which times can they come?', noOptions: 'No class times yet.',
+      availHint: 'Tick all that work. Classes then repeat weekly.',
       consent: 'I’m the parent/guardian and agree to the privacy note below.',
       submit: 'Send', saving: 'Saving…', saveChanges: 'Save changes',
       errName: 'Please enter your child’s name or nickname', errAge: 'Please enter an age or year level', errContact: 'Please enter one way to contact you',
-      errAvail: 'Please tick at least one day with at least {h} hours free', errConsent: 'Please tick the agreement first', errSave: 'Couldn’t save — please try again: ',
+      errAvail: 'Please tick at least one time', errConsent: 'Please tick the agreement first', errSave: 'Couldn’t save — please try again: ',
       demoOff: 'Booking isn’t open yet.',
       demoOn: 'Demo: answers stay on this device.',
       thanksTitle: 'Got it, thank you!',
@@ -449,7 +447,6 @@ window.AI_COURSE.previewDemo = true;
         'Change or delete any time; deleted when the course ends.',
       ],
       footer: 'Questions? Contact Jane directly', brand: 'AI for Kids',
-      timesSummaryNone: 'none',
     },
   };
 
@@ -485,54 +482,9 @@ window.AI_COURSE.previewDemo = true;
   }
   const span = (s) => `${t('every')}${t('daysLong')[s.day]} ${time(s.start)} – ${time(s.end)}`;
 
-  function availSummary(avail) {
-    const parts = [];
-    for (let d = 0; d < 7; d++) (avail && avail[d] || []).forEach(r => parts.push(`${t('days')[d]} ${time(r[0])}–${time(r[1])}`));
-    return parts.length ? parts.join(lang === 'zh' ? '，' : ', ') : t('timesSummaryNone');
-  }
-  const longEnough = (avail) => Object.keys(avail || {}).some(d => (avail[d] || []).some(r => r[1] - r[0] >= C.lessonMinutes));
-
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  /* The weekly picker: a row per day, a tick and a from/until pair. */
-  function picker(el, initial) {
-    const opts = [];
-    for (let m = C.earliest; m <= C.latest; m += 30) opts.push(m);
-    const option = (m, sel) => `<option value="${m}"${m === sel ? ' selected' : ''}>${time(m)}</option>`;
-    const rows = [];
-    for (let d = 0; d < 7; d++) {
-      const r = (initial && initial[d] && initial[d][0]) || null;
-      const from = r ? r[0] : 15 * 60, until = r ? r[1] : Math.min(C.latest, 15 * 60 + C.lessonMinutes);
-      rows.push(`<div class="day${r ? ' on' : ''}" data-day="${d}">
-        <label class="tick"><input type="checkbox" aria-label="${t('daysLong')[d]}"${r ? ' checked' : ''}><span>${t('days')[d]}</span></label>
-        <span class="range">
-          <span class="lbl">${t('from')}</span><select class="from" aria-label="${t('days')[d]} ${t('from')}">${opts.map(m => option(m, from)).join('')}</select>
-          <span class="lbl">${t('until')}</span><select class="until" aria-label="${t('days')[d]} ${t('until')}">${opts.map(m => option(m, until)).join('')}</select>
-        </span>
-      </div>`);
-    }
-    el.innerHTML = rows.join('');
-    el.querySelectorAll('.day').forEach(row => {
-      const cb = row.querySelector('input'), from = row.querySelector('.from'), until = row.querySelector('.until');
-      cb.addEventListener('change', () => row.classList.toggle('on', cb.checked));
-      from.addEventListener('change', () => {
-        if (+until.value <= +from.value) until.value = String(Math.min(C.latest, +from.value + C.lessonMinutes));
-      });
-    });
-    return {
-      value() {
-        const out = {};
-        el.querySelectorAll('.day').forEach(row => {
-          if (!row.querySelector('input').checked) return;
-          const f = +row.querySelector('.from').value, u = +row.querySelector('.until').value;
-          if (u > f) out[row.dataset.day] = [[f, u]];
-        });
-        return out;
-      },
-    };
-  }
-
-  window.CourseUI = { T, t, pick, time, span, useLang, parseDate, isoOf, lessonDates, dateLabel, availSummary, longEnough, esc, picker, hours, setLang, get lang() { return lang; } };
+  window.CourseUI = { T, t, pick, time, span, useLang, parseDate, isoOf, lessonDates, dateLabel, esc, hours, setLang, get lang() { return lang; } };
 })();
 
 </script>
@@ -569,8 +521,8 @@ window.AI_COURSE.previewDemo = true;
     child_name: String(d.child_name || '').trim().slice(0, 40),
     age: String(d.age || '').trim().slice(0, 20),
     contact: String(d.contact || '').trim().slice(0, 80),
-    avail: d.avail || {},
-    note: String(d.note || '').trim().slice(0, 300) || null,
+    // { picks: ['2026-12-16T13:00', …] } — the offered times this child can do
+    avail: { picks: ((d.avail && d.avail.picks) || []).map(String).slice(0, 40) },
   });
 
   const demo = {
@@ -582,7 +534,7 @@ window.AI_COURSE.previewDemo = true;
     async mine(token) {
       const db = load(); const r = (db.signups || []).find(x => x.token === token);
       if (!r) return null;
-      return { ...clean(r), session: sessionOf(db.plan, r.id), published: !!db.plan, start_date: db.plan ? db.plan.startDate : null };
+      return { ...clean(r), session: sessionOf(db.plan, r.id), published: !!db.plan };
     },
     async update(token, d) {
       const db = load(); const r = (db.signups || []).find(x => x.token === token);
@@ -594,32 +546,27 @@ window.AI_COURSE.previewDemo = true;
     async adminSession() { return { email: 'demo' }; },
     async adminSignIn() { return { email: 'demo' }; },
     async adminSignOut() {},
+    // The class times the teachers offer. Until they save their own, the ones
+    // in course.js (so a preview on another device still shows something).
+    async options() { const db = load(); return Array.isArray(db.options) ? db.options : C.options || []; },
     async adminLoad() {
       const db = load();
       return {
         signups: (db.signups || []).map(({ token, ...r }) => r),
-        teachers: db.teachers || [],
+        options: await demo.options(),
         plan: db.plan || null,
       };
     },
-    async adminSetTeacher(t) {
-      const db = load(); db.teachers = (db.teachers || []).filter(x => x.id !== t.id).concat([t]); save(db);
-    },
+    async adminSetOptions(list) { const db = load(); db.options = list; save(db); },
     async adminPublish(plan) { const db = load(); db.plan = plan; save(db); },
     async adminDelete(id) { const db = load(); db.signups = (db.signups || []).filter(x => x.id !== id); save(db); },
-    // Haydn's example from the WeChat group, so there is something to schedule.
+    // Sample children (names from Haydn's WeChat example), each ticking some
+    // of the offered times, so there is something to plan.
     async seed() {
-      const r =(d, f, u) => ({ [d]: [[f, u]] });
-      const kids = [
-        ['Abby', '11', { ...r(1, 870, 1080), ...r(2, 780, 1080) }],
-        ['Toby', 'Year 6', r(1, 870, 1050)],
-        ['Emma', '13', r(2, 780, 1020)],                       // violin on Tuesday
-        ['Esther', '12', { ...r(1, 900, 1080), ...r(2, 840, 1080) }],
-        ['Leo', '14', r(4, 600, 900)],                         // only Friday morning
-      ];
-      for (const [n, a, av] of kids) await demo.submit({ child_name: n, age: a, contact: '（示例）', avail: av });
-      // Jane, 2026-12-10: Tuesday is too late, use Wednesday from 1:00.
-      for (const t of C.teachers) await demo.adminSetTeacher({ ...t, dates: [{ date: C.startDate, from: 780, until: 1080 }] });
+      const opts = await demo.options(), ids = opts.map(o => o.id);
+      const kids = [['Abby', '11', ids], ['Toby', 'Year 6', ids.slice(0, 1)], ['Emma', '13', ids.slice(-1)],
+                    ['Esther', '12', ids], ['Leo', '14', []]];
+      for (const [n, a, picks] of kids) await demo.submit({ child_name: n, age: a, contact: '（示例）', avail: { picks } });
     },
     async reset() { try { localStorage.removeItem(KEY); } catch (e) {} },
   };
@@ -653,8 +600,9 @@ window.AI_COURSE.previewDemo = true;
       return supa.adminSession();
     },
     adminSignOut: () => sb().auth.signOut(),
+    options: async () => (await rpc('course_options')) || [],
     adminLoad: () => rpc('course_admin_list'),
-    adminSetTeacher: (t) => rpc('course_admin_set_teacher', { p: t }),
+    adminSetOptions: (list) => rpc('course_admin_set_options', { p: list }),
     adminPublish: (plan) => rpc('course_admin_publish', { p_plan: plan }),
     adminDelete: (id) => rpc('course_admin_delete', { p_id: id }),
   };
@@ -686,14 +634,16 @@ window.AI_COURSE.previewDemo = true;
   };
   const linkFor = (tok) => `${location.origin}${location.pathname}#t=${tok}`;
 
-  const state = { token: readToken(), view: 'form', mine: null, err: '' };
+  const state = { token: readToken(), view: 'form', mine: null, err: '', options: [] };
+  // "12月16日 周三 下午 1:00 – 下午 3:30"
+  const optLabel = (o) => `${U.dateLabel(U.parseDate(o.date))} ${U.time(o.start)} – ${U.time(o.end)}`;
 
   function hero() {
     return `<section class="hero">
       <p class="eyebrow">${t('eyebrow')}</p>
       <h1>${t('title')}</h1>
       <p class="tag">${t('tagline')}</p>
-      <ul class="facts">${(C.startDate ? [t('starts')(U.dateLabel(U.parseDate(C.startDate)))] : []).concat(t('facts')(C.ages, U.hours(), C.maxClass)).map(f => `<li>${f}</li>`).join('')}</ul>
+      <ul class="facts">${(state.options[0] ? [t('starts')(U.dateLabel(U.parseDate(state.options[0].date)))] : []).concat(t('facts')(C.ages, U.hours(), C.maxClass)).map(f => `<li>${f}</li>`).join('')}</ul>
       <div class="ctas"><a class="btn primary big" href="#book">${t('ctaBook')}</a><a class="btn big" href="#lessons">${t('ctaLessons')}</a></div>
     </section>
     <section><h2>${t('howTitle')}</h2><div class="steps">
@@ -742,7 +692,10 @@ window.AI_COURSE.previewDemo = true;
       <div class="field"><label class="top" for="contact">${t('contact')}</label>
         <input type="text" id="contact" maxlength="80" placeholder="${t('contactPh')}" value="${esc(d.contact)}"></div>
       <div class="field"><label class="top">${t('availTitle')}</label>
-        <p class="hint">${t('availHint')(U.hours())}</p><div class="picker" id="picker"></div></div>
+        <p class="hint">${t('availHint')}</p>
+        ${state.options.length ? `<div class="picker" id="picker">${state.options.map(o => `<label class="day opt${((d.avail && d.avail.picks) || []).includes(o.id) ? ' on' : ''}">
+          <span class="tick"><input type="checkbox" value="${esc(o.id)}"${((d.avail && d.avail.picks) || []).includes(o.id) ? ' checked' : ''}><span>${esc(optLabel(o))}</span></span></label>`).join('')}</div>`
+          : `<p class="note">${t('noOptions')}</p>`}</div>
       ${editing ? '' : `<div class="field consent"><input type="checkbox" id="consent"><label for="consent">${t('consent')}</label></div>`}
       <div class="row"><button class="primary big" type="submit"${S.canSubmit ? '' : ' disabled'}>${editing ? t('saveChanges') : t('submit')}</button>
         ${editing ? `<button type="button" id="cancel">✕</button>` : ''}</div>
@@ -758,12 +711,12 @@ window.AI_COURSE.previewDemo = true;
     }
     if (state.view === 'mine' && state.mine) {
       const m = state.mine;
-      const dates = m.session ? U.lessonDates(m.session.date || m.start_date || C.startDate, m.session.day, C.lessons.length) : [];
+      const dates = m.session && m.session.date ? U.lessonDates(m.session.date, m.session.day, C.lessons.length) : [];
       const status = m.session ? `<div class="okbox">${t('mineSession')}<br><b style="font-size:19px">${esc(U.span(m.session))}</b></div>
         ${dates.length ? `<h4 class="subhead" style="margin:16px 0 6px">${t('datesTitle')}</h4><ul class="bring-list">${dates.map((d, i) => `<li><span class="k">${t('lessonN')(i + 1)}</span><span>${esc(U.dateLabel(d))}</span></li>`).join('')}</ul>` : ''}`
         : m.published ? `<p class="note">${t('mineNotPlaced')}</p>` : `<p class="note">${t('mineWaiting')}</p>`;
       return `${banner}<div class="card"><h3 style="margin-top:0">${esc(m.child_name)} · ${esc(m.age)}</h3>${status}
-        <p class="hint" style="margin-top:12px">${esc(U.availSummary(m.avail))}</p>
+        <p class="hint" style="margin-top:12px">${state.options.filter(o => ((m.avail && m.avail.picks) || []).includes(o.id)).map(o => esc(optLabel(o))).join('<br>')}</p>
         <div class="linkbox"><input type="text" readonly id="mylink" value="${esc(linkFor(state.token))}"><button type="button" id="copy">${t('copy')}</button></div>
         <div class="row" style="margin-top:12px"><button type="button" id="edit">${t('edit')}</button><button type="button" class="link danger" id="del">${t('del')}</button></div></div>
         <p><button type="button" class="link" id="another">${t('another')}</button></p>`;
@@ -776,7 +729,6 @@ window.AI_COURSE.previewDemo = true;
     return `<section class="privacy" id="privacy"><h2>${t('privacyTitle')}</h2><div class="card"><ul>${t('privacy').map(p => `<li>${p}</li>`).join('')}</ul></div></section>`;
   }
 
-  let pick7 = null;
   function render() {
     document.documentElement.lang = U.lang === 'zh' ? 'zh' : 'en';
     document.title = `${t('title')} · ${U.lang === 'zh' ? 'AI for Kids' : '孩子的 AI 课'}`;
@@ -800,7 +752,7 @@ window.AI_COURSE.previewDemo = true;
   function wireBook() {
     const f = document.getElementById('f');
     if (f) {
-      pick7 = U.picker(document.getElementById('picker'), state.view === 'edit' && state.mine ? state.mine.avail : null);
+      f.querySelectorAll('.opt input').forEach(cb => cb.addEventListener('change', () => cb.closest('.opt').classList.toggle('on', cb.checked)));
       f.addEventListener('submit', onSubmit);
       const cancel = document.getElementById('cancel');
       if (cancel) cancel.onclick = () => { state.view = 'mine'; state.err = ''; renderBook(); };
@@ -834,10 +786,10 @@ window.AI_COURSE.previewDemo = true;
       child_name: document.getElementById('child').value.trim(),
       age: document.getElementById('age').value.trim(),
       contact: document.getElementById('contact').value.trim(),
-      avail: pick7.value(),
+      avail: { picks: [...document.querySelectorAll('#picker input:checked')].map(x => x.value) },
     };
     const err = !d.child_name ? t('errName') : !d.age ? t('errAge') : d.contact.length < 3 ? t('errContact')
-      : !U.longEnough(d.avail) ? t('errAvail').replace('{h}', U.hours())
+      : !d.avail.picks.length ? t('errAvail')
       : (!editing && !document.getElementById('consent').checked) ? t('errConsent') : '';
     const errEl = document.getElementById('err');
     if (err) { errEl.textContent = err; return; }
@@ -864,6 +816,7 @@ window.AI_COURSE.previewDemo = true;
   document.getElementById('langBtn').onclick = () => { U.setLang(U.lang === 'zh' ? 'en' : 'zh'); render(); };
 
   async function start() {
+    try { state.options = (await S.options()) || []; } catch (e) { state.options = []; }
     if (state.token) {
       try {
         state.mine = await S.mine(state.token);
