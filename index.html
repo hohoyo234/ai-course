@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 课预览</title>
+  <meta name="claude:search" content="A bilingual Chinese and English page for an AI course for children aged 10 to 15: what each lesson teaches, what to bring, and a form where parents tick the weekly times their child is free. Clean white layout with soft colour accents. Preview copy: answers stay in the viewer's own browser.">
+  <meta name="description" content="10–15 岁孩子的 AI 课：每堂课学什么、要带什么，家长在线填有空的时间。">
+  <meta name="robots" content="noindex">
+  <style>
+/* Minimal: lots of white, one accent colour, hairlines instead of boxes. */
+:root {
+  --bg: #ffffff;
+  --bg-soft: #f6f6f4;
+  --ink: #111111;
+  --muted: #6b6b6b;
+  --faint: #a3a3a3;
+  --line: #e8e8e6;
+  --accent: #2f5bea;
+  --accent-soft: #eef2fe;
+  --on-accent: #ffffff;
+  --ok: #157f45;
+  --ok-soft: #ecf7f0;
+  --warn: #8a5a00;
+  --bad: #c0362c;
+  --radius: 14px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f0f10; --bg-soft: #18181a; --ink: #f2f2f2; --muted: #a0a0a0; --faint: #6a6a6a;
+    --line: #262628; --accent: #7c9cff; --accent-soft: #1a2140; --on-accent: #0b1020;
+    --ok: #6fd39a; --ok-soft: #13261b; --warn: #f0c060; --bad: #ff8a80;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%;
+}
+.wrap { max-width: 760px; margin: 0 auto; padding: 0 20px; }
+
+/* header */
+header.top {
+  position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center;
+  height: 60px; background: color-mix(in srgb, var(--bg) 88%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px); backdrop-filter: saturate(1.4) blur(12px);
+  border-bottom: 1px solid transparent;
+}
+.brand { font-weight: 600; font-size: 15px; letter-spacing: -.01em; }
+.brand .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-right: 8px; vertical-align: 1px; }
+nav.links { display: flex; align-items: center; gap: 18px; font-size: 14px; }
+nav.links a { color: var(--muted); text-decoration: none; }
+nav.links a:hover { color: var(--ink); }
+@media (max-width: 560px) { nav.links a.opt { display: none; } }
+
+/* buttons */
+button, .btn {
+  font: inherit; font-size: 15px; cursor: pointer; border-radius: 999px; border: 1px solid var(--line);
+  background: transparent; color: var(--ink); padding: 9px 18px; text-decoration: none; display: inline-flex;
+  align-items: center; gap: 6px; transition: background .15s, border-color .15s, opacity .15s;
+}
+button:hover, .btn:hover { border-color: var(--faint); }
+.btn.primary, button.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 500; }
+.btn.primary:hover, button.primary:hover { opacity: .86; }
+.btn.big, button.big { padding: 13px 24px; font-size: 16px; }
+button:disabled { opacity: .4; cursor: not-allowed; }
+button.link { border: 0; background: none; color: var(--muted); padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; }
+button.link:hover { color: var(--ink); }
+button.danger, button.link.danger { color: var(--bad); }
+#langBtn { padding: 5px 12px; font-size: 13px; color: var(--muted); }
+
+/* hero */
+.hero { padding: 72px 0 56px; }
+.eyebrow { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin: 0 0 18px; }
+.hero h1 { font-size: clamp(40px, 9vw, 64px); line-height: 1.05; letter-spacing: -.035em; font-weight: 700; margin: 0 0 20px; }
+.hero p.tag { font-size: clamp(17px, 2.6vw, 20px); color: var(--muted); margin: 0 0 28px; max-width: 30em; }
+.facts { display: flex; flex-wrap: wrap; gap: 0; margin: 0 0 36px; padding: 0; list-style: none; color: var(--ink); font-size: 15px; }
+.facts li + li::before { content: "·"; color: var(--faint); margin: 0 10px; }
+.ctas { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* sections */
+section { padding: 56px 0 8px; border-top: 1px solid var(--line); }
+.hero + section { border-top: 1px solid var(--line); }
+h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 0 0 28px; }
+.card { background: var(--bg-soft); border-radius: var(--radius); padding: 22px; }
+
+.steps { display: grid; gap: 28px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.steps .card { background: none; padding: 0; }
+.steps .n { display: block; font-size: 13px; color: var(--faint); font-variant-numeric: tabular-nums; margin-bottom: 6px; }
+.steps h3 { margin: 0 0 6px; font-size: 18px; letter-spacing: -.01em; }
+.steps p { margin: 0; color: var(--muted); font-size: 15px; }
+
+.note { color: var(--muted); font-size: 14px; margin: -12px 0 24px; padding-left: 12px; border-left: 2px solid var(--line); }
+.okbox { background: var(--ok-soft); color: var(--ok); border-radius: 12px; padding: 14px 16px; }
+
+/* lessons: a numbered list, hairline between */
+.lessons { display: grid; gap: 0; }
+.lesson { background: none !important; padding: 28px 0 !important; border-radius: 0 !important; border-top: 1px solid var(--line); display: grid; grid-template-columns: 56px 1fr; gap: 0 8px; }
+.lesson:first-child { border-top: 0; padding-top: 0 !important; }
+.lesson .num { font-size: 15px; font-weight: 600; color: var(--faint); font-variant-numeric: tabular-nums; padding-top: 3px; }
+.lesson .body { min-width: 0; }
+.lesson h3 { margin: 0 0 14px; font-size: 21px; line-height: 1.3; letter-spacing: -.015em; }
+.lesson .cols { display: grid; gap: 18px 28px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.lesson h4 { margin: 0 0 6px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); font-weight: 600; }
+.lesson ul { margin: 0; padding-left: 18px; color: var(--ink); }
+.lesson li { margin: 0 0 3px; }
+.lesson li::marker { color: var(--faint); }
+.lesson .make { color: var(--ink); }
+.lesson .make::before { content: "→ "; color: var(--accent); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0 !important; margin: 0; }
+.chips li { background: var(--bg-soft); border-radius: 999px; padding: 3px 11px; font-size: 13px; color: var(--muted); margin: 0; }
+.chips li.extra { background: var(--accent-soft); color: var(--accent); }
+@media (max-width: 520px) { .lesson { grid-template-columns: 1fr; } .lesson .num { margin-bottom: 4px; } }
+
+/* bring */
+.bring-list { list-style: none; padding: 0; margin: 0; }
+.bring-list li { display: flex; gap: 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.bring-list li:last-child { border-bottom: 0; }
+.bring-list .k { flex: none; width: 96px; color: var(--faint); font-size: 14px; }
+.subhead { font-size: 15px; font-weight: 600; margin: 0 0 6px; }
+
+/* form */
+form .field { margin: 0 0 22px; }
+form label.top { display: block; font-weight: 500; font-size: 15px; margin: 0 0 8px; }
+input[type=text], input[type=email], input[type=password], select {
+  font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+  padding: 11px 14px; width: 100%; transition: border-color .15s, box-shadow .15s;
+}
+input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+select { width: auto; padding: 7px 10px; font-size: 15px; }
+.hint { color: var(--muted); font-size: 14px; margin: 0 0 10px; }
+.err { color: var(--bad); font-size: 14px; min-height: 1.2em; margin: 8px 0 0; }
+
+.picker { display: grid; gap: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--bg); }
+.picker .day { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 11px 14px; border-top: 1px solid var(--line); min-height: 52px; }
+.picker .day:first-child { border-top: 0; }
+.picker .day.on { background: var(--accent-soft); }
+.picker .tick { display: flex; align-items: center; gap: 10px; min-width: 72px; font-weight: 500; cursor: pointer; }
+.picker .tick input, .consent input { width: 19px; height: 19px; accent-color: var(--accent); }
+.picker .range { display: none; align-items: center; gap: 8px; flex-wrap: wrap; }
+.picker .day.on .range { display: flex; }
+.picker .lbl { color: var(--muted); font-size: 14px; }
+.consent { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; }
+.consent input { margin-top: 3px; flex: none; }
+
+#f.card, #bookBody > .card { background: var(--bg); border: 1px solid var(--line); padding: 26px; }
+@media (max-width: 520px) { #f.card, #bookBody > .card { padding: 18px; } }
+.linkbox { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 0; }
+.linkbox input { flex: 1 1 240px; font-size: 14px; color: var(--muted); }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+.privacy .card { background: none; padding: 0; }
+.privacy ul { margin: 0; padding-left: 18px; color: var(--muted); }
+.privacy li { margin: 0 0 8px; }
+footer { color: var(--faint); font-size: 13px; padding: 56px 0 48px; margin-top: 48px; border-top: 1px solid var(--line); }
+[hidden] { display: none !important; }
+
+/* admin */
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--faint); font-weight: 600; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; }
+.tablewrap { overflow-x: auto; }
+.session { border-left: 3px solid var(--ok); }
+.session.small { border-left-color: var(--warn); }
+.session h3 { margin: 0 0 4px; font-size: 17px; }
+.grid2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+textarea { font: 14px/1.5 ui-monospace, Menlo, monospace; width: 100%; min-height: 160px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); padding: 12px; }
+#qr canvas { width: 200px; height: 200px; image-rendering: pixelated; background: #fff; padding: 8px; border-radius: 12px; border: 1px solid var(--line); }
+.admin-page h2 { font-size: 18px; letter-spacing: -.01em; text-transform: none; color: var(--ink); }
+.admin-page .wrap { max-width: 960px; }
+@media (max-width: 520px) { th:nth-child(4), td:nth-child(4) { min-width: 160px; } }
+
+/* ===== A little colour (still minimal) =====
+   Six friendly colours; each lesson and step takes one. Soft tints are mixed
+   with the background, so they work in dark mode too. */
+:root { --c1: #3b6cf6; --c2: #ff6b4a; --c3: #12a86b; --c4: #f2a900; --c5: #8b5cf6; --c6: #ec4899; }
+.facts li, .steps .card, .lesson { --cs: color-mix(in srgb, var(--c) 13%, var(--bg)); }
+.btn.primary, button.primary { background: var(--c1); border-color: var(--c1); color: #fff; }
+.brand .dot { background: linear-gradient(135deg, var(--c1), var(--c6)); width: 10px; height: 10px; }
+
+.hero { position: relative; }
+.hero::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 -40vw 0 -40vw; pointer-events: none;
+  background:
+    radial-gradient(420px 260px at 78% 18%, color-mix(in srgb, var(--c6) 20%, transparent), transparent 70%),
+    radial-gradient(460px 300px at 92% 70%, color-mix(in srgb, var(--c4) 22%, transparent), transparent 70%),
+    radial-gradient(520px 320px at 55% 40%, color-mix(in srgb, var(--c1) 16%, transparent), transparent 70%);
+}
+html, body { overflow-x: clip; }
+.eyebrow { color: var(--c1); }
+.hero h1 { background: linear-gradient(100deg, var(--ink) 55%, var(--c1) 80%, var(--c5)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.facts { gap: 8px; }
+.facts li + li::before { content: none; }
+.facts li { padding: 5px 13px; border-radius: 999px; font-size: 14px; background: var(--cs); color: var(--c); }
+.facts li:nth-child(1) { --c: var(--c1); } .facts li:nth-child(2) { --c: var(--c2); } .facts li:nth-child(3) { --c: var(--c3); } .facts li:nth-child(4) { --c: var(--c5); }
+
+.steps .card:nth-child(1) { --c: var(--c1); } .steps .card:nth-child(2) { --c: var(--c2); } .steps .card:nth-child(3) { --c: var(--c3); }
+.steps .n { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--cs); color: var(--c); font-weight: 700; font-size: 13px; margin-bottom: 12px; }
+
+.lesson:nth-child(6n+1) { --c: var(--c1); } .lesson:nth-child(6n+2) { --c: var(--c2); }
+.lesson:nth-child(6n+3) { --c: var(--c3); } .lesson:nth-child(6n+4) { --c: var(--c4); }
+.lesson:nth-child(6n+5) { --c: var(--c5); } .lesson:nth-child(6n+6) { --c: var(--c6); }
+.lesson .num { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--cs); color: var(--c); font-size: 14px; font-weight: 700; padding: 0; }
+.lesson .make::before { color: var(--c); }
+.lesson .make { font-weight: 500; }
+.chips li.extra { background: var(--cs); color: var(--c); }
+
+h2::before { content: ""; display: inline-block; width: 14px; height: 3px; border-radius: 2px; background: var(--c1); margin-right: 10px; vertical-align: 4px; }
+.picker .day.on { background: color-mix(in srgb, var(--c1) 9%, var(--bg)); }
+.bring-list .k { color: var(--c1); font-weight: 500; }
+.drow input[type=date] { width: auto; padding: 7px 10px; font-size: 15px; }
+.drow .wd { color: var(--muted); font-size: 14px; min-width: 2.5em; }
+.drow .rm { margin-left: auto; text-decoration: none; padding: 4px 6px; }
+
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <span class="brand"><span class="dot"></span><span id="brandName"></span></span>
+      <nav class="links"><a class="opt" href="#lessons" id="navLessons"></a><a class="opt" href="#bring" id="navBring"></a><a href="#book" id="navBook"></a><button id="langBtn" type="button"></button></nav>
+    </header>
+    <main id="app"></main>
+    <footer id="foot"></footer>
+  </div>
+  <script>
+/* ===== AI course: everything Jane may want to change =====
+   Lessons, what to bring, class size and the people who teach.
+   DRAFT: written for Jane to edit — nothing here is final until she says so.
+*/
+window.AI_COURSE = {
+  // 'demo'     = answers stay in this browser only (for trying it out locally).
+  //              On the real site the form is switched off in demo mode, so no
+  //              parent can think they booked when nothing was sent.
+  // 'supabase' = answers go to the database. Switch to this only after
+  //              supabase/ai-course-setup.sql has been run.
+  backend: 'demo',
+
+  // First lesson date (Jane, 2026-12-10: next Wednesday). Each class then
+  // meets once a week on its own weekday from this date. Teachers can change
+  // it on the teachers' page before publishing.
+  startDate: '2026-12-16',
+
+  lessonMinutes: 150,     // 2.5 hours (Jane, 2026-12-10)
+  maxClass: 8,            // 6–8 children a class (Jane, 2026-12-10)
+  idealMinClass: 6,       // fewer than this → shown as a warning, not blocked
+  ages: '10–15',          // Jane, 2026-12-10
+  earliest: 8 * 60,       // the time pickers run 8:00 …
+  latest: 20 * 60,        // … to 8:00 pm
+  // Teachers. "required" = a class can only be at a time this person is free.
+  teachers: [
+    { id: 'jane',  name: 'Jane',  role: 'teacher',   required: true },
+    { id: 'haydn', name: 'Haydn', role: 'assistant', required: true },
+  ],
+
+  // What every child brings, every lesson.
+  bringAlways: {
+    zh: ['笔记本电脑或平板（电脑更好）', '充电器', '一瓶水'],
+    en: ['Laptop or tablet (a laptop is better)', 'Charger', 'A water bottle'],
+  },
+
+  // DRAFT lessons — 6 × 2.5 h for ages 10–15. The number of lessons is not
+  // decided yet; add or remove entries and the page follows.
+  lessons: [
+    {
+      title: { zh: '认识 AI：怎么跟 AI 说话', en: 'Meet AI: how to talk to it' },
+      learn: {
+        zh: ['AI 是什么、能做什么、做不到什么', '怎么把问题问清楚，让 AI 回答得更好', '一起找出 AI 说错的地方'],
+        en: ['What AI is, what it can and can’t do', 'Asking clear questions so AI answers well', 'Spotting when AI gets it wrong'],
+      },
+      make: { zh: '一张 AI 帮忙做的「我的自我介绍」小海报', en: 'An “All about me” mini poster made with AI' },
+      bring: { zh: ['耳机'], en: ['Headphones'] },
+    },
+    {
+      title: { zh: 'AI 画画：用文字变出图', en: 'AI art: turning words into pictures' },
+      learn: {
+        zh: ['用文字描述画面：人物、颜色、风格', '一步一步改，让图越来越接近想要的', '图片的版权和尊重别人的作品'],
+        en: ['Describing a picture: character, colours, style', 'Improving a picture step by step', 'Copyright and respecting other people’s work'],
+      },
+      make: { zh: '自己设计的角色卡或漫画封面', en: 'A character card or comic cover of their own' },
+      bring: { zh: [], en: [] },
+    },
+    {
+      title: { zh: 'AI 一起写故事', en: 'Writing a story with AI' },
+      learn: {
+        zh: ['和 AI 一起想点子、写故事、改故事', '自己的想法和 AI 的帮忙怎么分开', '为什么不能直接交 AI 写的作业'],
+        en: ['Brainstorming, writing and editing a story with AI', 'Keeping your own ideas yours', 'Why handing in AI-written homework isn’t OK'],
+      },
+      make: { zh: '一本 4 页的小绘本（文字 + 图）', en: 'A 4-page picture book (words + pictures)' },
+      bring: { zh: [], en: [] },
+    },
+    {
+      title: { zh: '教电脑认东西：训练一个小 AI', en: 'Teach a computer to see: train a tiny AI' },
+      learn: {
+        zh: ['AI 是怎么「学」的：例子越多越准', '用摄像头教电脑认出手势或小东西', '为什么 AI 有时会认错'],
+        en: ['How AI “learns”: more examples, better guesses', 'Using the camera to teach it gestures or objects', 'Why AI sometimes gets it wrong'],
+      },
+      make: { zh: '一个能认出石头剪刀布的小程序', en: 'A little program that recognises rock-paper-scissors' },
+      bring: { zh: ['有摄像头的电脑或平板', '3 样小东西（比如笔、橡皮、小玩具）'], en: ['A laptop or tablet with a camera', '3 small objects (e.g. pen, eraser, small toy)'] },
+    },
+    {
+      title: { zh: '用 AI 做一个小网页或小游戏', en: 'Build a mini website or game with AI' },
+      learn: {
+        zh: ['跟 AI 说清楚想做什么', '看懂一点点网页代码，自己改颜色和文字', '测试、找问题、再改'],
+        en: ['Telling AI exactly what you want to build', 'Reading a little web code and changing colours and words', 'Testing, finding problems, fixing them'],
+      },
+      make: { zh: '自己的小网页或小测验游戏', en: 'Their own mini website or quiz game' },
+      bring: { zh: ['这一堂最好带电脑（平板打字不方便）'], en: ['A laptop is best for this one (typing on a tablet is hard)'] },
+    },
+    {
+      title: { zh: 'AI 安全 + 作品展示', en: 'Staying safe with AI + showcase' },
+      learn: {
+        zh: ['不把名字、地址、照片告诉 AI', '怎么判断网上看到的是不是真的', '整理作品，讲给大家听'],
+        en: ['Never giving AI your name, address or photos', 'Checking whether something online is real', 'Putting work together and presenting it'],
+      },
+      make: { zh: '作品集 + 一次小小的展示', en: 'A portfolio + a short presentation' },
+      bring: { zh: [], en: [] },
+    },
+  ],
+};
+
+window.AI_COURSE.previewDemo = true;
+
+</script>
+  <script>
+/* ===== AI course: language, time formatting and the "when are you free" picker ===== */
+(function () {
+  const C = window.AI_COURSE;
+  const T = {
+    zh: {
+      lang: 'EN',
+      days: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
+      daysLong: ['星期一', '星期二', '星期三', '星期四', '星期五', '星期六', '星期日'],
+      every: '每', am: '上午', pm: '下午', noon: '中午',
+      from: '从', until: '到', free: '有空',
+      eyebrow: '小班 AI 课',
+      navLessons: '课程', navBook: '报名',
+      title: '孩子的 AI 课',
+      tagline: '用 AI 画画、写故事、做小游戏',
+      facts: (a, h, m) => [`${a} 岁`, `每堂 ${h} 小时`, `一班最多 ${m} 人`],
+      starts: (d) => `${d} 开课`, datesTitle: '上课日期',
+      ctaBook: '填有空的时间', ctaLessons: '看每堂课学什么',
+      howTitle: '怎么报名',
+      how: [
+        ['填时间', '勾出有空的时间。'],
+        ['自动排课', '系统找出大家都能来的时间。'],
+        ['看结果', '用自己的链接看上课时间。'],
+      ],
+      draft: '草稿，以 Jane 老师确认为准。',
+      lessonsTitle: '每堂课学什么',
+      lessonN: (n) => `第 ${n} 堂`,
+      learn: '学什么', make: '做出', bring: '要带', bringExtra: '另外带',
+      bringTitle: '要带什么',
+      bringAlwaysLabel: '每堂都带',
+      bringExtraLabel: '有几堂课还要多带',
+      tbdTitle: '地点和费用',
+      tbd: '排好时间后通知。',
+      formTitle: '填有空的时间',
+      formIntro: '不用填学校、住址，也不用照片。',
+      childName: '孩子的名字或昵称', childNamePh: '例如 Abby',
+      age: '年龄或年级', agePh: '例如 12 岁 / Year 7',
+      contact: '家长的联系方式', contactPh: '微信、电话或邮箱',
+      availTitle: '每周哪些时间有空？',
+      availHint: (h) => `每段至少 ${h} 小时。`,
+      consent: '我是家长/监护人，同意下面的资料说明。',
+      submit: '提交', saving: '正在保存…', saveChanges: '保存修改',
+      errName: '请填孩子的名字或昵称', errAge: '请填年龄或年级', errContact: '请填一个联系方式',
+      errAvail: '请至少勾一天，并且时间段至少 {h} 小时', errConsent: '请先勾选同意', errSave: '没保存成功，请再试一次：',
+      demoOff: '报名还没开放。',
+      demoOn: '演示版：资料只存在这台设备上。',
+      thanksTitle: '收到了，谢谢！',
+      thanks: '请保存这个链接，用来改时间、看上课时间。',
+      copy: '复制链接', copied: '已复制',
+      mineTitle: '我的报名',
+      mineWaiting: '还在排，排好会显示在这里。',
+      mineSession: '排好了，上课时间：',
+      mineNotPlaced: '这次没排进去，Jane 老师会联系您。',
+      mineNotFound: '找不到这个报名。',
+      another: '给另一个孩子报名',
+      edit: '改时间', del: '删除我的资料', delConfirm: '确定删除？', deleted: '已删除。',
+      privacyTitle: '资料怎么用',
+      privacy: [
+        '只用来排课和联系家长，不给别人。',
+        '只有 Jane 和 Haydn 看得到。',
+        '可以随时改或删；课程结束后删除。',
+      ],
+      footer: '有问题请直接联系 Jane 老师', brand: 'AI 课',
+      timesSummaryNone: '没填',
+    },
+    en: {
+      lang: '中文',
+      days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+      daysLong: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+      every: 'Every ', am: 'am', pm: 'pm', noon: 'pm',
+      from: 'from', until: 'to', free: 'Free',
+      eyebrow: 'Small-group AI course',
+      navLessons: 'Lessons', navBook: 'Book',
+      title: 'AI for Kids',
+      tagline: 'Make art, stories and mini games with AI',
+      facts: (a, h, m) => [`Ages ${a}`, `${h} hours a lesson`, `Up to ${m} per class`],
+      starts: (d) => `Starts ${d}`, datesTitle: 'Lesson dates',
+      ctaBook: 'Pick your times', ctaLessons: 'See the lessons',
+      howTitle: 'How booking works',
+      how: [
+        ['Pick times', 'Tick when you’re free.'],
+        ['We plan it', 'We find a time that suits everyone.'],
+        ['See your time', 'Open your link to see it.'],
+      ],
+      draft: 'Draft — to be confirmed by Jane.',
+      lessonsTitle: 'What each lesson covers',
+      lessonN: (n) => `Lesson ${n}`,
+      learn: 'Learn', make: 'Make', bring: 'Bring', bringExtra: 'Also bring',
+      bringTitle: 'What to bring',
+      bringAlwaysLabel: 'Every lesson',
+      bringExtraLabel: 'Some lessons also need',
+      tbdTitle: 'Place and fees',
+      tbd: 'We’ll let you know once times are set.',
+      formTitle: 'Pick your times',
+      formIntro: 'No school, address or photos needed.',
+      childName: 'Child’s name or nickname', childNamePh: 'e.g. Abby',
+      age: 'Age or year level', agePh: 'e.g. 12 / Year 7',
+      contact: 'Parent contact', contactPh: 'WeChat, phone or email',
+      availTitle: 'When are they free each week?',
+      availHint: (h) => `At least ${h} hours each.`,
+      consent: 'I’m the parent/guardian and agree to the privacy note below.',
+      submit: 'Send', saving: 'Saving…', saveChanges: 'Save changes',
+      errName: 'Please enter your child’s name or nickname', errAge: 'Please enter an age or year level', errContact: 'Please enter one way to contact you',
+      errAvail: 'Please tick at least one day with at least {h} hours free', errConsent: 'Please tick the agreement first', errSave: 'Couldn’t save — please try again: ',
+      demoOff: 'Booking isn’t open yet.',
+      demoOn: 'Demo: answers stay on this device.',
+      thanksTitle: 'Got it, thank you!',
+      thanks: 'Keep this link to change times or see your class.',
+      copy: 'Copy link', copied: 'Copied',
+      mineTitle: 'My booking',
+      mineWaiting: 'Still planning — your time will show here.',
+      mineSession: 'All set — class time:',
+      mineNotPlaced: 'Not placed this time — Jane will be in touch.',
+      mineNotFound: 'Booking not found.',
+      another: 'Book another child',
+      edit: 'Change times', del: 'Delete my information', delConfirm: 'Delete it?', deleted: 'Deleted.',
+      privacyTitle: 'How we use this information',
+      privacy: [
+        'Only used to plan classes and contact you.',
+        'Only Jane and Haydn can see it.',
+        'Change or delete any time; deleted when the course ends.',
+      ],
+      footer: 'Questions? Contact Jane directly', brand: 'AI for Kids',
+      timesSummaryNone: 'none',
+    },
+  };
+
+  let lang;
+  try { lang = localStorage.getItem('aiCourseLang'); } catch (e) {}
+  if (lang !== 'zh' && lang !== 'en') lang = /^zh/i.test(navigator.language || '') ? 'zh' : 'en';
+
+  const t = (k) => T[lang][k];
+  const pick = (obj) => (obj && (obj[lang] != null ? obj[lang] : obj.zh)) ;
+  const useLang = (l) => { lang = l; }; // this page only, not remembered
+  const setLang = (l) => { lang = l; try { localStorage.setItem('aiCourseLang', l); } catch (e) {} };
+  const hours = () => String(C.lessonMinutes / 60);
+
+  function time(m) {
+    const h24 = Math.floor(m / 60), mm = String(m % 60).padStart(2, '0');
+    const h12 = ((h24 + 11) % 12) + 1;
+    if (lang === 'zh') return `${h24 < 12 ? T.zh.am : h24 === 12 ? T.zh.noon : T.zh.pm} ${h12}:${mm}`;
+    return `${h12}:${mm} ${h24 < 12 ? 'am' : 'pm'}`;
+  }
+  // 'YYYY-MM-DD' as a local date (never UTC).
+  const parseDate = (iso) => { const [y, m, d] = String(iso || '').split('-').map(Number); return y ? new Date(y, m - 1, d) : null; };
+  const isoOf = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+  // Every lesson's date for a class on weekday `day` (0 Mon), from the first such day on/after start.
+  function lessonDates(startIso, day, n) {
+    const d0 = parseDate(startIso); if (!d0) return [];
+    const first = new Date(d0); first.setDate(d0.getDate() + ((day - (d0.getDay() + 6) % 7) + 7) % 7);
+    return Array.from({ length: n }, (_, i) => { const x = new Date(first); x.setDate(first.getDate() + 7 * i); return x; });
+  }
+  function dateLabel(dt) {
+    const wd = (dt.getDay() + 6) % 7;
+    if (lang === 'zh') return `${dt.getMonth() + 1}月${dt.getDate()}日 ${T.zh.days[wd]}`;
+    return `${T.en.days[wd]} ${dt.getDate()} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][dt.getMonth()]}`;
+  }
+  const span = (s) => `${t('every')}${t('daysLong')[s.day]} ${time(s.start)} – ${time(s.end)}`;
+
+  function availSummary(avail) {
+    const parts = [];
+    for (let d = 0; d < 7; d++) (avail && avail[d] || []).forEach(r => parts.push(`${t('days')[d]} ${time(r[0])}–${time(r[1])}`));
+    return parts.length ? parts.join(lang === 'zh' ? '，' : ', ') : t('timesSummaryNone');
+  }
+  const longEnough = (avail) => Object.keys(avail || {}).some(d => (avail[d] || []).some(r => r[1] - r[0] >= C.lessonMinutes));
+
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* The weekly picker: a row per day, a tick and a from/until pair. */
+  function picker(el, initial) {
+    const opts = [];
+    for (let m = C.earliest; m <= C.latest; m += 30) opts.push(m);
+    const option = (m, sel) => `<option value="${m}"${m === sel ? ' selected' : ''}>${time(m)}</option>`;
+    const rows = [];
+    for (let d = 0; d < 7; d++) {
+      const r = (initial && initial[d] && initial[d][0]) || null;
+      const from = r ? r[0] : 15 * 60, until = r ? r[1] : Math.min(C.latest, 15 * 60 + C.lessonMinutes);
+      rows.push(`<div class="day${r ? ' on' : ''}" data-day="${d}">
+        <label class="tick"><input type="checkbox" aria-label="${t('daysLong')[d]}"${r ? ' checked' : ''}><span>${t('days')[d]}</span></label>
+        <span class="range">
+          <span class="lbl">${t('from')}</span><select class="from" aria-label="${t('days')[d]} ${t('from')}">${opts.map(m => option(m, from)).join('')}</select>
+          <span class="lbl">${t('until')}</span><select class="until" aria-label="${t('days')[d]} ${t('until')}">${opts.map(m => option(m, until)).join('')}</select>
+        </span>
+      </div>`);
+    }
+    el.innerHTML = rows.join('');
+    el.querySelectorAll('.day').forEach(row => {
+      const cb = row.querySelector('input'), from = row.querySelector('.from'), until = row.querySelector('.until');
+      cb.addEventListener('change', () => row.classList.toggle('on', cb.checked));
+      from.addEventListener('change', () => {
+        if (+until.value <= +from.value) until.value = String(Math.min(C.latest, +from.value + C.lessonMinutes));
+      });
+    });
+    return {
+      value() {
+        const out = {};
+        el.querySelectorAll('.day').forEach(row => {
+          if (!row.querySelector('input').checked) return;
+          const f = +row.querySelector('.from').value, u = +row.querySelector('.until').value;
+          if (u > f) out[row.dataset.day] = [[f, u]];
+        });
+        return out;
+      },
+    };
+  }
+
+  window.CourseUI = { T, t, pick, time, span, useLang, parseDate, isoOf, lessonDates, dateLabel, availSummary, longEnough, esc, picker, hours, setLang, get lang() { return lang; } };
+})();
+
+</script>
+  
+  <script>
+/* ===== AI course: where answers are kept =====
+   Two backends with the same calls:
+   - demo:     this browser's localStorage, for trying the page out
+   - supabase: the Kitchen Jarvis Supabase project, through the functions in
+               supabase/ai-course-setup.sql. Parents never read a table: they
+               hold a secret link (their "token") that opens only their own row.
+*/
+(function () {
+  const C = window.AI_COURSE;
+  // Public front-end values, the same as js/supa.js (safe to ship; access is
+  // decided by the database functions, not by hiding these).
+  const SUPA_URL = 'https://gopluilwaltawempixeg.supabase.co';
+  const SUPA_ANON = '';
+
+  const host = location.hostname;
+  const isTestHost = host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host.endsWith('.vercel.app');
+  const mode = C.backend === 'supabase' ? 'supabase' : 'demo';
+
+  /* ---------- demo ---------- */
+  const KEY = 'aiCourseDemo';
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+  const save = (db) => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} };
+  const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
+  const sessionOf = (plan, id) => {
+    const s = plan && (plan.sessions || []).find(x => (x.students || []).includes(id));
+    return s ? { day: s.day, date: s.date || null, start: s.start, end: s.end } : null;
+  };
+  const clean = (d) => ({
+    child_name: String(d.child_name || '').trim().slice(0, 40),
+    age: String(d.age || '').trim().slice(0, 20),
+    contact: String(d.contact || '').trim().slice(0, 80),
+    avail: d.avail || {},
+    note: String(d.note || '').trim().slice(0, 300) || null,
+  });
+
+  const demo = {
+    async submit(d) {
+      const db = load(); db.signups = db.signups || [];
+      const row = { id: uuid(), token: uuid(), ...clean(d), created_at: new Date().toISOString() };
+      db.signups.push(row); save(db); return row.token;
+    },
+    async mine(token) {
+      const db = load(); const r = (db.signups || []).find(x => x.token === token);
+      if (!r) return null;
+      return { ...clean(r), session: sessionOf(db.plan, r.id), published: !!db.plan, start_date: db.plan ? db.plan.startDate : null };
+    },
+    async update(token, d) {
+      const db = load(); const r = (db.signups || []).find(x => x.token === token);
+      if (r) { Object.assign(r, clean(d)); save(db); }
+    },
+    async remove(token) {
+      const db = load(); db.signups = (db.signups || []).filter(x => x.token !== token); save(db);
+    },
+    async adminSession() { return { email: 'demo' }; },
+    async adminSignIn() { return { email: 'demo' }; },
+    async adminSignOut() {},
+    async adminLoad() {
+      const db = load();
+      return {
+        signups: (db.signups || []).map(({ token, ...r }) => r),
+        teachers: db.teachers || [],
+        plan: db.plan || null,
+      };
+    },
+    async adminSetTeacher(t) {
+      const db = load(); db.teachers = (db.teachers || []).filter(x => x.id !== t.id).concat([t]); save(db);
+    },
+    async adminPublish(plan) { const db = load(); db.plan = plan; save(db); },
+    async adminDelete(id) { const db = load(); db.signups = (db.signups || []).filter(x => x.id !== id); save(db); },
+    // Haydn's example from the WeChat group, so there is something to schedule.
+    async seed() {
+      const r =(d, f, u) => ({ [d]: [[f, u]] });
+      const kids = [
+        ['Abby', '11', { ...r(1, 870, 1080), ...r(2, 780, 1080) }],
+        ['Toby', 'Year 6', r(1, 870, 1050)],
+        ['Emma', '13', r(2, 780, 1020)],                       // violin on Tuesday
+        ['Esther', '12', { ...r(1, 900, 1080), ...r(2, 840, 1080) }],
+        ['Leo', '14', r(4, 600, 900)],                         // only Friday morning
+      ];
+      for (const [n, a, av] of kids) await demo.submit({ child_name: n, age: a, contact: '（示例）', avail: av });
+      // Jane, 2026-12-10: Tuesday is too late, use Wednesday from 1:00.
+      for (const t of C.teachers) await demo.adminSetTeacher({ ...t, dates: [{ date: C.startDate, from: 780, until: 1080 }] });
+    },
+    async reset() { try { localStorage.removeItem(KEY); } catch (e) {} },
+  };
+
+  /* ---------- supabase ---------- */
+  let client = null;
+  const sb = () => {
+    if (!client) client = window.supabase.createClient(SUPA_URL, SUPA_ANON, {
+      auth: { persistSession: true, autoRefreshToken: true, storageKey: 'ai-course-auth' },
+    });
+    return client;
+  };
+  const rpc = async (fn, args) => {
+    const { data, error } = await sb().rpc(fn, args || {});
+    if (error) throw new Error(error.message);
+    return data;
+  };
+  const supa = {
+    submit: (d) => rpc('course_submit', { p: clean(d) }),
+    mine: (token) => rpc('course_mine', { p_token: token }),
+    update: (token, d) => rpc('course_update', { p_token: token, p: clean(d) }),
+    remove: (token) => rpc('course_delete', { p_token: token }),
+    async adminSession() {
+      const { data } = await sb().auth.getSession();
+      if (!data.session) return null;
+      return (await rpc('course_is_admin')) ? { email: data.session.user.email } : { email: data.session.user.email, notAdmin: true };
+    },
+    async adminSignIn(email, password) {
+      const { error } = await sb().auth.signInWithPassword({ email, password });
+      if (error) throw new Error(error.message);
+      return supa.adminSession();
+    },
+    adminSignOut: () => sb().auth.signOut(),
+    adminLoad: () => rpc('course_admin_list'),
+    adminSetTeacher: (t) => rpc('course_admin_set_teacher', { p: t }),
+    adminPublish: (plan) => rpc('course_admin_publish', { p_plan: plan }),
+    adminDelete: (id) => rpc('course_admin_delete', { p_id: id }),
+  };
+
+  window.CourseStore = Object.assign(mode === 'supabase' ? supa : demo, {
+    mode,
+    // In demo mode the form only works on a test address, so the live site can
+    // never collect answers that nobody will see.
+    // previewDemo: only set in the shareable preview copy, where answers also
+    // stay in the viewer's own browser and the page says so.
+    canSubmit: mode === 'supabase' || isTestHost || (mode === 'demo' && !!C.previewDemo),
+  });
+})();
+
+</script>
+  <script>
+/* ===== AI course: the parents' page ===== */
+(function () {
+  const C = window.AI_COURSE, S = window.CourseStore, U = window.CourseUI;
+  const { t, pick, esc } = U;
+  const app = document.getElementById('app');
+
+  // A parent's own link is /ai_course/#t=<token>. The token stays in the
+  // fragment, so it is never sent to the server or written to its logs.
+  const readToken = () => {
+    const m = location.hash.match(/[#&]t=([0-9a-f-]{20,})/i);
+    if (m) { try { localStorage.setItem('aiCourseToken', m[1]); } catch (e) {} return m[1]; }
+    try { return localStorage.getItem('aiCourseToken'); } catch (e) { return null; }
+  };
+  const linkFor = (tok) => `${location.origin}${location.pathname}#t=${tok}`;
+
+  const state = { token: readToken(), view: 'form', mine: null, err: '' };
+
+  function hero() {
+    return `<section class="hero">
+      <p class="eyebrow">${t('eyebrow')}</p>
+      <h1>${t('title')}</h1>
+      <p class="tag">${t('tagline')}</p>
+      <ul class="facts">${(C.startDate ? [t('starts')(U.dateLabel(U.parseDate(C.startDate)))] : []).concat(t('facts')(C.ages, U.hours(), C.maxClass)).map(f => `<li>${f}</li>`).join('')}</ul>
+      <div class="ctas"><a class="btn primary big" href="#book">${t('ctaBook')}</a><a class="btn big" href="#lessons">${t('ctaLessons')}</a></div>
+    </section>
+    <section><h2>${t('howTitle')}</h2><div class="steps">
+      ${t('how').map((s, i) => `<div class="card"><span class="n">0${i + 1}</span><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('')}
+    </div></section>`;
+  }
+
+  function lessons() {
+    const always = pick(C.bringAlways);
+    return `<section id="lessons"><h2>${t('lessonsTitle')}</h2>
+      <p class="note">${t('draft')}</p>
+      <div class="lessons">${C.lessons.map((l, i) => {
+        const extra = pick(l.bring) || [];
+        return `<article class="card lesson">
+          <div class="num" aria-label="${t('lessonN')(i + 1)}">${String(i + 1).padStart(2, '0')}</div>
+          <div class="body">
+          <h3>${esc(pick(l.title))}</h3>
+          <div class="cols">
+            <div><h4>${t('learn')}</h4><ul>${pick(l.learn).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+            <div><h4>${t('make')}</h4><div class="make">${esc(pick(l.make))}</div>
+              ${extra.length ? `<h4 style="margin-top:18px">${t('bringExtra')}</h4>
+              <ul class="chips">${extra.map(x => `<li class="extra">${esc(x)}</li>`).join('')}</ul>` : ''}
+            </div>
+          </div>
+          </div>
+        </article>`;
+      }).join('')}</div>
+    </section>
+    <section id="bring"><h2>${t('bringTitle')}</h2>
+      <ul class="bring-list">
+        <li><span class="k">${t('bringAlwaysLabel')}</span><span>${always.map(esc).join(U.lang === 'zh' ? '、' : ', ')}</span></li>
+        ${C.lessons.map((l, i) => (pick(l.bring) || []).length ? `<li><span class="k">${t('lessonN')(i + 1)}</span><span>${(pick(l.bring)).map(esc).join(U.lang === 'zh' ? '、' : ', ')}</span></li>` : '').join('')}
+      </ul>
+    </section>
+    <section><h2>${t('tbdTitle')}</h2><p style="margin:0">${t('tbd')}</p></section>`;
+  }
+
+  function formHtml(d, editing) {
+    d = d || {};
+    return `<form id="f" class="card" novalidate>
+      ${editing ? '' : `<p class="hint">${t('formIntro')}</p>`}
+      <div class="field"><label class="top" for="child">${t('childName')}</label>
+        <input type="text" id="child" maxlength="40" autocomplete="off" placeholder="${t('childNamePh')}" value="${esc(d.child_name)}"></div>
+      <div class="field"><label class="top" for="age">${t('age')}</label>
+        <input type="text" id="age" maxlength="20" autocomplete="off" placeholder="${t('agePh')}" value="${esc(d.age)}"></div>
+      <div class="field"><label class="top" for="contact">${t('contact')}</label>
+        <input type="text" id="contact" maxlength="80" placeholder="${t('contactPh')}" value="${esc(d.contact)}"></div>
+      <div class="field"><label class="top">${t('availTitle')}</label>
+        <p class="hint">${t('availHint')(U.hours())}</p><div class="picker" id="picker"></div></div>
+      ${editing ? '' : `<div class="field consent"><input type="checkbox" id="consent"><label for="consent">${t('consent')}</label></div>`}
+      <div class="row"><button class="primary big" type="submit"${S.canSubmit ? '' : ' disabled'}>${editing ? t('saveChanges') : t('submit')}</button>
+        ${editing ? `<button type="button" id="cancel">✕</button>` : ''}</div>
+      <p class="err" id="err">${esc(state.err)}</p>
+    </form>`;
+  }
+
+  function bookHtml() {
+    const banner = S.mode === 'demo' ? `<p class="note">${S.canSubmit ? t('demoOn') : t('demoOff')}</p>` : '';
+    if (state.view === 'thanks') {
+      return `${banner}<div class="card"><div class="okbox"><b>${t('thanksTitle')}</b></div><p>${t('thanks')}</p>
+        <div class="linkbox"><input type="text" readonly id="mylink" value="${esc(linkFor(state.token))}"><button type="button" id="copy">${t('copy')}</button></div></div>`;
+    }
+    if (state.view === 'mine' && state.mine) {
+      const m = state.mine;
+      const dates = m.session ? U.lessonDates(m.session.date || m.start_date || C.startDate, m.session.day, C.lessons.length) : [];
+      const status = m.session ? `<div class="okbox">${t('mineSession')}<br><b style="font-size:19px">${esc(U.span(m.session))}</b></div>
+        ${dates.length ? `<h4 class="subhead" style="margin:16px 0 6px">${t('datesTitle')}</h4><ul class="bring-list">${dates.map((d, i) => `<li><span class="k">${t('lessonN')(i + 1)}</span><span>${esc(U.dateLabel(d))}</span></li>`).join('')}</ul>` : ''}`
+        : m.published ? `<p class="note">${t('mineNotPlaced')}</p>` : `<p class="note">${t('mineWaiting')}</p>`;
+      return `${banner}<div class="card"><h3 style="margin-top:0">${esc(m.child_name)} · ${esc(m.age)}</h3>${status}
+        <p class="hint" style="margin-top:12px">${esc(U.availSummary(m.avail))}</p>
+        <div class="linkbox"><input type="text" readonly id="mylink" value="${esc(linkFor(state.token))}"><button type="button" id="copy">${t('copy')}</button></div>
+        <div class="row" style="margin-top:12px"><button type="button" id="edit">${t('edit')}</button><button type="button" class="link danger" id="del">${t('del')}</button></div></div>
+        <p><button type="button" class="link" id="another">${t('another')}</button></p>`;
+    }
+    if (state.view === 'edit' && state.mine) return banner + formHtml(state.mine, true);
+    return banner + (state.view === 'gone' ? `<p class="note">${t('mineNotFound')}</p>` : '') + formHtml(null, false);
+  }
+
+  function privacy() {
+    return `<section class="privacy" id="privacy"><h2>${t('privacyTitle')}</h2><div class="card"><ul>${t('privacy').map(p => `<li>${p}</li>`).join('')}</ul></div></section>`;
+  }
+
+  let pick7 = null;
+  function render() {
+    document.documentElement.lang = U.lang === 'zh' ? 'zh' : 'en';
+    document.title = `${t('title')} · ${U.lang === 'zh' ? 'AI for Kids' : '孩子的 AI 课'}`;
+    document.getElementById('langBtn').textContent = t('lang');
+    document.getElementById('brandName').textContent = t('brand');
+    document.getElementById('navLessons').textContent = t('navLessons');
+    document.getElementById('navBring').textContent = t('bringTitle');
+    document.getElementById('navBook').textContent = t('navBook');
+    document.getElementById('foot').textContent = t('footer');
+    app.innerHTML = hero() + lessons()
+      + `<section id="book"><h2>${state.view === 'mine' || state.view === 'edit' ? t('mineTitle') : t('formTitle')}</h2><div id="bookBody">${bookHtml()}</div></section>`
+      + privacy();
+    wireBook();
+  }
+  function renderBook() {
+    document.getElementById('bookBody').innerHTML = bookHtml();
+    document.querySelector('#book h2').textContent = state.view === 'mine' || state.view === 'edit' ? t('mineTitle') : t('formTitle');
+    wireBook();
+  }
+
+  function wireBook() {
+    const f = document.getElementById('f');
+    if (f) {
+      pick7 = U.picker(document.getElementById('picker'), state.view === 'edit' && state.mine ? state.mine.avail : null);
+      f.addEventListener('submit', onSubmit);
+      const cancel = document.getElementById('cancel');
+      if (cancel) cancel.onclick = () => { state.view = 'mine'; state.err = ''; renderBook(); };
+    }
+    const copy = document.getElementById('copy');
+    if (copy) copy.onclick = async () => {
+      const inp = document.getElementById('mylink');
+      try { await navigator.clipboard.writeText(inp.value); } catch (e) { inp.select(); document.execCommand('copy'); }
+      copy.textContent = t('copied');
+    };
+    // A brother or sister: a fresh form. The first child's link still works.
+    const another = document.getElementById('another');
+    if (another) another.onclick = () => { state.view = 'form'; state.err = ''; renderBook(); };
+    const edit = document.getElementById('edit');
+    if (edit) edit.onclick = () => { state.view = 'edit'; renderBook(); };
+    const del = document.getElementById('del');
+    if (del) del.onclick = async () => {
+      if (!confirm(t('delConfirm'))) return;
+      await S.remove(state.token);
+      try { localStorage.removeItem('aiCourseToken'); } catch (e) {}
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+      state.token = null; state.mine = null; state.view = 'form'; renderBook();
+      alert(t('deleted'));
+    };
+  }
+
+  async function onSubmit(e) {
+    e.preventDefault();
+    const editing = state.view === 'edit';
+    const d = {
+      child_name: document.getElementById('child').value.trim(),
+      age: document.getElementById('age').value.trim(),
+      contact: document.getElementById('contact').value.trim(),
+      avail: pick7.value(),
+    };
+    const err = !d.child_name ? t('errName') : !d.age ? t('errAge') : d.contact.length < 3 ? t('errContact')
+      : !U.longEnough(d.avail) ? t('errAvail').replace('{h}', U.hours())
+      : (!editing && !document.getElementById('consent').checked) ? t('errConsent') : '';
+    const errEl = document.getElementById('err');
+    if (err) { errEl.textContent = err; return; }
+    const btn = e.target.querySelector('button[type=submit]');
+    btn.disabled = true; btn.textContent = t('saving');
+    try {
+      if (editing) {
+        await S.update(state.token, d);
+        state.mine = await S.mine(state.token); state.view = 'mine';
+      } else {
+        state.token = await S.submit(d);
+        try { localStorage.setItem('aiCourseToken', state.token); } catch (e2) {}
+        try { history.replaceState(null, '', `#t=${state.token}`); } catch (e2) {}
+        state.view = 'thanks';
+      }
+      state.err = ''; renderBook();
+      document.getElementById('book').scrollIntoView();
+    } catch (x) {
+      btn.disabled = false; btn.textContent = editing ? t('saveChanges') : t('submit');
+      errEl.textContent = t('errSave') + x.message;
+    }
+  }
+
+  document.getElementById('langBtn').onclick = () => { U.setLang(U.lang === 'zh' ? 'en' : 'zh'); render(); };
+
+  async function start() {
+    if (state.token) {
+      try {
+        state.mine = await S.mine(state.token);
+        state.view = state.mine ? 'mine' : 'gone';
+        if (!state.mine) { try { localStorage.removeItem('aiCourseToken'); } catch (e) {} state.token = null; }
+      } catch (e) { state.view = 'form'; }
+    }
+    render();
+    if (state.view === 'mine' && /t=/.test(location.hash)) {
+      // Otherwise the browser puts back wherever the page was last scrolled to.
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      setTimeout(() => document.getElementById('book').scrollIntoView(), 0);
+    }
+  }
+  start();
+})();
+
+</script>
+</body>
+</html>
