@@ -14,7 +14,7 @@
   <meta property="og:type" content="website">
   <meta name="description" content="10–15 岁孩子的 AI 课：每堂课学什么、要带什么，家长在线填有空的时间。">
   <meta name="robots" content="noindex">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
   <div class="wrap">
@@ -52,10 +52,12 @@ window.AI_COURSE = {
   earliest: 8 * 60,       // the time pickers run 8:00 …
   latest: 20 * 60,        // … to 8:00 pm
   // What every child brings, every lesson.
-  bringAlways: {
-    zh: ['笔记本电脑或平板（电脑更好）', '充电器', '一瓶水', '孩子的 Google 账号和密码（13 岁以下请家长用 Google Family Link 帮忙建）'],
-    en: ['Laptop or tablet (a laptop is better)', 'Charger', 'A water bottle', 'The child’s Google account and password (under 13: a parent sets it up with Google Family Link)'],
-  },
+  bringAlways: [
+    { img: 'bring-laptop', zh: ['电脑或平板', '电脑更好，打字方便。'], en: ['Laptop or tablet', 'A laptop is better for typing.'] },
+    { img: 'bring-charger', zh: ['充电器', '来之前先充满电。'], en: ['Charger', 'Please charge up before class.'] },
+    { img: 'bring-water', zh: ['一瓶水', '盖子要盖得紧。'], en: ['Water bottle', 'One with a tight lid.'] },
+    { img: 'bring-account', zh: ['Google 账号', '孩子的账号和密码。13 岁以下请家长用 Family Link 帮忙建。'], en: ['Google account', 'The child’s login. Under 13: a parent sets it up with Family Link.'] },
+  ],
 
   // Lessons, 2.5 h each (Jane, 2026-12-11). Add or remove entries and the page follows.
   lessons: [
@@ -138,21 +140,21 @@ window.AI_COURSE = {
       formTitle: '填有空的时间',
       formIntro: '不用填学校、住址，也不用照片。',
       childName: '孩子的名字或昵称', childNamePh: '例如 JJ',
-      age: '年龄或年级', agePh: '例如 12 岁 / Year 7',
-      parentName: '家长的名字', parentNamePh: '例如 Haydn',
+      age: '年龄', agePh: '例如 12 岁', year: '年级', yearPh: '例如 Year 7',
+      parentName: '家长的名字', parentNamePh: '例如 Jess',
       phone: '手机号', phonePh: '例如 0412 345 678',
       availTitle: '哪些时间能来？', noOptions: '老师还没放上课时间。',
       availHint: '可以多选。之后每周同一时间上课。',
       consent: '我是家长/监护人，同意下面的资料说明。',
       submit: '提交', saving: '正在保存…', saveChanges: '保存修改',
-      errName: '请填孩子的名字或昵称', errAge: '请填年龄或年级', errParent: '请填家长的名字', errPhone: '请填正确的手机号',
+      errName: '请填孩子的名字或昵称', errAge: '请填年龄', errYear: '请填年级', errParent: '请填家长的名字', errPhone: '请填正确的手机号',
       errAvail: '请至少勾一个时间', errConsent: '请先勾选同意', errSave: '没保存成功，请再试一次：',
       demoOff: '报名还没开放。',
       demoOn: '演示版：资料只存在这台设备上。',
       thanksTitle: '报名成功！',
       thanks: '老师排好课后，打开您的链接就看得到。请先保存好，不要发给别人。',
       copy: '复制链接', copied: '已复制',
-      mineTitle: '我的报名', minePicks: '我选的时间', picked: '选的时间', easy: '好记的链接', easyHint: '只能看名字和上课时间，不能改。', peekHint: '要改时间，请用报名时保存的链接。', copyMine: '复制我的链接',
+      mineTitle: '我的报名', minePicks: '我选的时间', picked: '选的时间', shareTitle: '告诉其他家长', share: '复制报名链接', shared: '已复制，去微信粘贴', shareText: '孩子的 AI 课，一起来报名：', easy: '好记的链接', easyHint: '只能看名字和上课时间，不能改。', peekHint: '要改时间，请用报名时保存的链接。', copyMine: '复制我的链接',
       mineWaiting: '还在排，排好会显示在这里。',
       mineSession: '排好了，上课时间：',
       mineNotPlaced: '这次没排进去，Jane 老师会联系您。',
@@ -197,21 +199,21 @@ window.AI_COURSE = {
       formTitle: 'Pick your times',
       formIntro: 'No school, address or photos needed.',
       childName: 'Child’s name or nickname', childNamePh: 'e.g. JJ',
-      age: 'Age or year level', agePh: 'e.g. 12 / Year 7',
-      parentName: 'Parent’s name', parentNamePh: 'e.g. Haydn',
+      age: 'Age', agePh: 'e.g. 12', year: 'Year level', yearPh: 'e.g. Year 7',
+      parentName: 'Parent’s name', parentNamePh: 'e.g. Jess',
       phone: 'Mobile number', phonePh: 'e.g. 0412 345 678',
       availTitle: 'Which times can they come?', noOptions: 'No class times yet.',
       availHint: 'Tick all that work. Classes then repeat weekly.',
       consent: 'I’m the parent/guardian and agree to the privacy note below.',
       submit: 'Send', saving: 'Saving…', saveChanges: 'Save changes',
-      errName: 'Please enter your child’s name or nickname', errAge: 'Please enter an age or year level', errParent: 'Please enter the parent’s name', errPhone: 'Please enter a valid mobile number',
+      errName: 'Please enter your child’s name or nickname', errAge: 'Please enter an age', errYear: 'Please enter a year level', errParent: 'Please enter the parent’s name', errPhone: 'Please enter a valid mobile number',
       errAvail: 'Please tick at least one time', errConsent: 'Please tick the agreement first', errSave: 'Couldn’t save — please try again: ',
       demoOff: 'Booking isn’t open yet.',
       demoOn: 'Demo: answers stay on this device.',
       thanksTitle: 'is booked in!',
       thanks: 'Once we plan the class, your link will show it. Save it now, and keep it private.',
       copy: 'Copy link', copied: 'Copied',
-      mineTitle: 'My booking', minePicks: 'Times I picked', picked: 'Times picked', easy: 'Easy link', easyHint: 'Shows the name and class time only. It can’t change anything.', peekHint: 'To change times, use the link you saved when booking.', copyMine: 'Copy my link',
+      mineTitle: 'My booking', minePicks: 'Times I picked', picked: 'Times picked', shareTitle: 'Tell other parents', share: 'Copy the sign-up link', shared: 'Copied. Paste it anywhere', shareText: 'AI for Kids. Come and join us: ', easy: 'Easy link', easyHint: 'Shows the name and class time only. It can’t change anything.', peekHint: 'To change times, use the link you saved when booking.', copyMine: 'Copy my link',
       mineWaiting: 'Still planning — your time will show here.',
       mineSession: 'All set — class time:',
       mineNotPlaced: 'Not placed this time — Jane will be in touch.',
@@ -422,6 +424,9 @@ window.AI_COURSE = {
   };
   window.addEventListener('hashchange', () => { if (readCode() || /[#&]t=/.test(location.hash)) location.reload(); });
   const easyHtml = (m) => m && m.code ? `<h4 class="subhead">${t('easy')}</h4><p class="picks easy">${esc(location.host + location.pathname)}#${esc(m.code)}</p><p class="hint">${t('easyHint')}</p>` : '';
+  // For other parents: the home page, never this family's private link.
+  const homeUrl = location.origin + location.pathname;
+  const shareHtml = () => `<div class="share"><h4>${t('shareTitle')}</h4><p>${esc(homeUrl.replace('https://', '').replace(/\/$/, ''))}</p><button type="button" id="share">${t('share')}</button></div>`;
   const linkFor = (tok) => `${location.origin}${location.pathname}#t=${tok}`;
 
   const state = { token: readToken(), code: readCode(), view: 'form', mine: null, err: '', options: [] };
@@ -442,7 +447,6 @@ window.AI_COURSE = {
   }
 
   function lessons() {
-    const always = pick(C.bringAlways);
     return `<section id="lessons"><h2>${t('lessonsTitle')}</h2>
       <p class="note">${t('draft')}</p>
       <div class="lessons">${C.lessons.map((l, i) => {
@@ -456,24 +460,28 @@ window.AI_COURSE = {
       }).join('')}</div>
     </section>
     <section id="bring" class="pack"><h2>${t('bringTitle')}</h2>
-      <ul class="bring-list">
-        <li><span class="k">${t('bringAlwaysLabel')}</span><span>${always.map(esc).join(U.lang === 'zh' ? '、' : ', ')}</span></li>
-      </ul>
-    </section>
-    <section class="place"><h2>${t('tbdTitle')}</h2><p>${t('tbd')}</p></section>`;
+      <div class="items">${C.bringAlways.map(x => { const [name, note] = pick(x); return `<div class="item"><img src="img/${x.img}.webp" width="240" height="240" alt="" loading="lazy"><h3>${esc(name)}</h3><p>${esc(note)}</p></div>`; }).join('')}</div>
+      <div class="place"><h3>${t('tbdTitle')}</h3><p>${t('tbd')}</p></div>
+    </section>`;
   }
 
   function formHtml(d, editing) {
     d = d || {};
     // Saved together in `contact` as "Haydn · 0412 345 678".
     const c = d.contact || '', cut = c.lastIndexOf(' · ');
+    // And the same for age: "12 · Year 7". Older bookings hold just one of the two.
+    const a = d.age || '', mid = a.indexOf(' · ');
+    const [age, year] = mid >= 0 ? [a.slice(0, mid), a.slice(mid + 3)] : /[a-z年]/i.test(a) ? ['', a] : [a, ''];
     const [parent, phone] = cut >= 0 ? [c.slice(0, cut), c.slice(cut + 3)] : [c, ''];
     return `<form id="f" class="card" novalidate>
       ${editing ? '' : `<p class="hint">${t('formIntro')}</p>`}
       <div class="field"><label class="top" for="child">${t('childName')}</label>
         <input type="text" id="child" maxlength="40" autocomplete="off" placeholder="${t('childNamePh')}" value="${esc(d.child_name)}"></div>
-      <div class="field"><label class="top" for="age">${t('age')}</label>
-        <input type="text" id="age" maxlength="20" autocomplete="off" placeholder="${t('agePh')}" value="${esc(d.age)}"></div>
+      <div class="two">
+        <div class="field"><label class="top" for="age">${t('age')}</label>
+          <input type="text" id="age" maxlength="6" autocomplete="off" placeholder="${t('agePh')}" value="${esc(age)}"></div>
+        <div class="field"><label class="top" for="year">${t('year')}</label>
+          <input type="text" id="year" maxlength="10" autocomplete="off" placeholder="${t('yearPh')}" value="${esc(year)}"></div></div>
       <div class="field"><label class="top" for="parent">${t('parentName')}</label>
         <input type="text" id="parent" maxlength="40" autocomplete="name" placeholder="${t('parentNamePh')}" value="${esc(parent)}"></div>
       <div class="field"><label class="top" for="phone">${t('phone')}</label>
@@ -499,6 +507,7 @@ window.AI_COURSE = {
         <p>${t('thanks')}</p>
         <input type="text" readonly id="mylink" class="off" tabindex="-1" aria-hidden="true" value="${esc(linkFor(state.token))}">
         <button type="button" class="primary big" id="copy">${t('copyMine')}</button>${easyHtml(m)}
+        ${shareHtml()}
         <p><button type="button" class="link" id="another">${t('another')}</button></p></div>`;
     }
     if (state.view === 'peek') {
@@ -521,6 +530,7 @@ window.AI_COURSE = {
         <input type="text" readonly id="mylink" class="off" tabindex="-1" aria-hidden="true" value="${esc(linkFor(state.token))}">
         <div class="row"><button type="button" class="primary" id="copy">${t('copyMine')}</button><button type="button" id="edit">${t('edit')}</button></div>
         ${easyHtml(m)}
+        ${shareHtml()}
         <button type="button" class="link danger" id="del">${t('del')}</button></div>
         <p><button type="button" class="link" id="another">${t('another')}</button></p>`;
     }
@@ -568,6 +578,20 @@ window.AI_COURSE = {
       try { await navigator.clipboard.writeText(inp.value); } catch (e) { inp.select(); document.execCommand('copy'); }
       copy.textContent = t('copied');
     };
+    const share = document.getElementById('share');
+    if (share) share.onclick = async () => {
+      const text = t('shareText') + homeUrl;
+      // Phones open their own share sheet; everything else copies.
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+        try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; }
+      }
+      try { await navigator.clipboard.writeText(text); }
+      catch (e) {
+        const ta = document.createElement('textarea'); ta.value = text; ta.className = 'off';
+        document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      }
+      share.textContent = t('shared');
+    };
     // A brother or sister: a fresh form. The first child's link still works.
     const another = document.getElementById('another');
     if (another) another.onclick = () => { state.view = 'form'; state.err = ''; renderBook(); };
@@ -588,13 +612,14 @@ window.AI_COURSE = {
     e.preventDefault();
     const editing = state.view === 'edit';
     const parent = document.getElementById('parent').value.trim(), phone = document.getElementById('phone').value.trim();
+    const age = document.getElementById('age').value.trim(), year = document.getElementById('year').value.trim();
     const d = {
       child_name: document.getElementById('child').value.trim(),
-      age: document.getElementById('age').value.trim(),
+      age: `${age} · ${year}`,
       contact: `${parent} · ${phone}`,
       avail: { picks: [...document.querySelectorAll('#picker input:checked')].map(x => x.value) },
     };
-    const err = !d.child_name ? t('errName') : !d.age ? t('errAge') : !parent ? t('errParent') : !/^\+?[\d\s()-]+$/.test(phone) || phone.replace(/\D/g, '').length < 8 ? t('errPhone')
+    const err = !d.child_name ? t('errName') : !age ? t('errAge') : !year ? t('errYear') : !parent ? t('errParent') : !/^\+?[\d\s()-]+$/.test(phone) || phone.replace(/\D/g, '').length < 8 ? t('errPhone')
       : !d.avail.picks.length ? t('errAvail')
       : (!editing && !document.getElementById('consent').checked) ? t('errConsent') : '';
     const errEl = document.getElementById('err');

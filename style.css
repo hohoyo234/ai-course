@@ -98,11 +98,7 @@ section { padding: 88px var(--gutter); }
 
 /* bring + place */
 .pack { background: #dff0fa; }
-.bring-list { list-style: none; padding: 0; margin: 0; max-width: 760px; }
-.bring-list li { display: grid; grid-template-columns: 6.5em 1fr; gap: 12px; padding: 7px 0; }
-.bring-list .k { font-weight: 600; color: var(--blue); }
 .subhead { margin: 0 0 6px; }
-.place { padding-top: 72px; padding-bottom: 72px; } .place h2 { margin-bottom: 10px; } .place p { margin: 0; font-size: 19px; }
 
 /* booking */
 #book { background: var(--blue); }
@@ -168,3 +164,21 @@ footer { background: var(--navy); color: var(--white); padding: 36px var(--gutte
 .done > p { max-width: 24em; margin: 18px auto; }
 .done .okbox { font-size: 19px; }
 #bookBody .done p > button.link { color: var(--blue); }
+
+/* what to bring */
+.items { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.item { background: var(--white); border-radius: var(--r); padding: 28px 20px; text-align: center; }
+.item img { width: 120px; height: 120px; margin-bottom: 16px; }
+.item h3 { font-size: 22px; margin-bottom: 6px; }
+.item p { margin: 0 auto; max-width: 18em; color: var(--muted); font-size: 16px; line-height: 1.5; }
+.place { margin-top: 24px; background: var(--white); border-radius: var(--r); padding: 22px 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; }
+.place h3 { font-size: 22px; } .place p { margin: 0; color: var(--muted); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 900px) { .items { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px) { .items { grid-template-columns: 1fr; gap: 12px; } .item { display: grid; grid-template-columns: 76px 1fr; gap: 0 16px; align-items: center; text-align: left; padding: 16px; } .item img { width: 76px; height: 76px; margin: 0; grid-row: span 2; } .item h3 { align-self: end; font-size: 20px; margin: 0; } .item p { margin: 0; align-self: start; } .place { margin-top: 12px; padding: 18px 20px; } }
+
+/* pass it on to other parents */
+.share { background: var(--lemon); border-radius: var(--r); padding: 20px; margin-top: 24px; text-align: center; }
+.share h4 { margin: 0; font: 600 20px/1.3 "Kid", "PingFang SC", sans-serif; }
+.share p { margin: 4px 0 14px; font-weight: 600; color: var(--blue); }
+.done .share + p { margin-bottom: 0; }
