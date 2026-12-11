@@ -14,7 +14,7 @@
   <meta property="og:type" content="website">
   <meta name="description" content="10–15 岁孩子的 AI 课：每堂课学什么、要带什么，家长在线填有空的时间。">
   <meta name="robots" content="noindex">
-  <link rel="stylesheet" href="style.css?v=15">
+  <link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
   <div class="wrap">
@@ -59,47 +59,34 @@ window.AI_COURSE = {
     { img: 'bring-account', zh: ['Google 账号', '孩子的账号和密码。13 岁以下请家长用 Family Link 帮忙建。'], en: ['Google account', 'The child’s login. Under 13: a parent sets it up with Family Link.'] },
   ],
 
-  // Lessons, 2.5 h each (Jane, 2026-12-11). Add or remove entries and the page follows.
+  // The first class, then the two paths children choose between (Jane, 2026-12-11).
   lessons: [
     {
       img: 'lesson5',
-      title: { zh: '做出自己的第一个作品', en: 'Make your very first project' },
+      title: { zh: '做自己喜欢的东西', en: 'Make something you love' },
       learn: {
-        zh: ['选一个：做数学小游戏，或做自己想做的', '先做最简单的版本，再一点一点加', '找 bug、修 bug', '上台讲：做了什么、怎么玩、怎么做的'],
-        en: ['Pick one: a maths game, or your own idea', 'Make the simplest version first, then add to it bit by bit', 'Find bugs and fix them', 'Present it: what it is, how to play, how you made it'],
+        zh: ['想做什么都可以：游戏、故事、小工具', '先做最简单的版本，再一点一点加', '找 bug、修 bug', '上台讲给大家听'],
+        en: ['Anything goes: a game, a story, a handy tool', 'Make the simplest version first, then add to it bit by bit', 'Find bugs and fix them', 'Show it to everyone'],
       },
       make: { zh: '一个能玩的小作品 + 上台展示', en: 'A small project that works + a short presentation' },
-      bring: { zh: ['一个想做的点子（没想到也没关系）'], en: ['An idea (it’s fine if you don’t have one yet)'] },
     },
     {
       img: 'build',
-      title: { zh: '给作品做网站或 app', en: 'Turn it into a website or app' },
+      title: { zh: '做自己的产品', en: 'Grow your own product' },
       learn: {
-        zh: ['选一个：网站，还是手机上能用的 app', '写清楚这是什么、怎么玩', '让别人打开链接就能用'],
-        en: ['Pick one: a website, or an app that works on a phone', 'Explain clearly what it is and how to use it', 'Share a link anyone can open'],
+        zh: ['继续加功能，让它越来越好', '做成网站，或手机能用的 app', '做海报、拍小视频，介绍给别人', '做小工具，帮爸爸妈妈省时间'],
+        en: ['Keep adding to it and making it better', 'Turn it into a website, or an app for your phone', 'Make a poster and a video to tell people about it', 'Build a helper that saves Mum and Dad time'],
       },
-      make: { zh: '自己作品的网站或 app', en: 'A website or app for your project' },
-      bring: { zh: [], en: [] },
+      make: { zh: '一个别人打开链接就能用的作品', en: 'Something anyone can open and use' },
     },
     {
-      img: 'lesson6',
-      title: { zh: '把作品介绍给别人', en: 'Tell people about it' },
+      img: 'maths',
+      title: { zh: '做数学游戏', en: 'Build a maths game' },
       learn: {
-        zh: ['用一句话说清楚作品好在哪里', '做海报和小视频', '听大家的意见，再改好', '保护自己：不放名字、地址、照片'],
-        en: ['Say what’s great about it in one sentence', 'Make a poster and a short video', 'Listen to feedback and improve it', 'Stay safe: no names, addresses or photos'],
+        zh: ['一次学懂一个点，比如乘法', '自己出题、定规则，做成游戏', '当小老师，教会同学'],
+        en: ['Really understand one idea at a time, like times tables', 'Write the questions and rules, and make it a game', 'Be the teacher and teach a classmate'],
       },
-      make: { zh: '一张海报 + 一段介绍', en: 'A poster + a short pitch' },
-      bring: { zh: [], en: [] },
-    },
-    {
-      img: 'family',
-      title: { zh: '帮爸爸妈妈省时间', en: 'Save Mum and Dad some time' },
-      learn: {
-        zh: ['问爸爸妈妈：每天什么事最花时间', '做一个小工具，比如买菜清单、家务表', '请爸爸妈妈试用，再改好'],
-        en: ['Ask Mum and Dad what takes up their time', 'Build a small helper, like a shopping list or a chores chart', 'Let them try it, then improve it'],
-      },
-      make: { zh: '一个爸爸妈妈用得上的小工具', en: 'A little helper Mum and Dad can really use' },
-      bring: { zh: ['爸爸妈妈想省时间的一件事'], en: ['One thing Mum or Dad wants to spend less time on'] },
+      make: { zh: '一个自己设计的数学游戏', en: 'A maths game you designed' },
     },
   ],
 };
@@ -129,8 +116,7 @@ window.AI_COURSE = {
         ['自动排课', '系统找出大家都能来的时间。'],
         ['看结果', '用自己的链接看上课时间。'],
       ],
-      draft: '课程内容可能会微调。',
-      lessonsTitle: '我们有什么课',
+      lessonsTitle: '我们有什么课', firstClass: '第一堂课', thenChoose: '之后自己选，随时可以换', hackathon: '准备好的孩子，有机会参加黑客松（大家一起做作品的比赛）。',
       learn: '学什么', make: '做出', bring: '要带', bringExtra: '另外带',
       bringTitle: '要带什么',
       bringAlwaysLabel: '每堂都带',
@@ -188,8 +174,7 @@ window.AI_COURSE = {
         ['We plan it', 'We find a time that suits everyone.'],
         ['See your time', 'Open your link to see it.'],
       ],
-      draft: 'Lesson content may change slightly.',
-      lessonsTitle: 'What we teach',
+      lessonsTitle: 'What we teach', firstClass: 'First class', thenChoose: 'Then pick a path. You can switch any time', hackathon: 'Kids who are ready may get to join a hackathon, a contest where everyone builds something together.',
       learn: 'Learn', make: 'Make', bring: 'Bring', bringExtra: 'Also bring',
       bringTitle: 'What to bring',
       bringAlwaysLabel: 'Every lesson',
@@ -449,17 +434,16 @@ window.AI_COURSE = {
   }
 
   function lessons() {
+    const card = (l, tag) => `<article class="lesson"><img src="img/${l.img}.webp" width="800" height="597" alt="" loading="lazy">
+      <div>${tag ? `<p class="tag-first">${tag}</p>` : ''}<h3>${esc(pick(l.title))}</h3>
+        <p class="make"><b>${t('make')}</b> ${esc(pick(l.make))}</p>
+        <ul>${pick(l.learn).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></article>`;
+    const [first, ...paths] = C.lessons;
     return `<section id="lessons"><h2>${t('lessonsTitle')}</h2>
-      <p class="note">${t('draft')}</p>
-      <div class="lessons">${C.lessons.map((l, i) => {
-        const extra = pick(l.bring) || [];
-        return `<article class="lesson"><img src="img/${l.img}.webp" width="800" height="597" alt="" loading="lazy">
-          <h3>${esc(pick(l.title))}</h3>
-          <p class="make"><b>${t('make')}</b> ${esc(pick(l.make))}</p>
-          <details><summary>${t('learn')}</summary><ul>${pick(l.learn).map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>
-          ${extra.length ? `<p class="extra"><b>${t('bringExtra')}</b> ${extra.map(esc).join(U.lang === 'zh' ? '、' : ', ')}</p>` : ''}
-        </article>`;
-      }).join('')}</div>
+      <div class="first">${card(first, t('firstClass'))}</div>
+      <h3 class="then">${t('thenChoose')}</h3>
+      <div class="lessons">${paths.map(l => card(l)).join('')}</div>
+      <p class="hack"><img src="img/icon-192.png" width="64" height="64" alt=""><span>${t('hackathon')}</span></p>
     </section>
     <section id="bring" class="pack"><h2>${t('bringTitle')}</h2>
       <div class="items">${C.bringAlways.map(x => { const [name, note] = pick(x); return `<div class="item"><img src="img/${x.img}.webp" width="240" height="240" alt="" loading="lazy"><h3>${esc(name)}</h3><p>${esc(note)}</p></div>`; }).join('')}</div>
