@@ -203,3 +203,24 @@ footer a { color: inherit; overflow-wrap: anywhere; }
 }
 @media (min-width: 1360px) { .side { width: 280px; } }
 @media (min-width: 1600px) { .side { width: 330px; } .side.l { right: calc(50% + 410px); } .side.r { left: calc(50% + 410px); } }
+
+/* phones: the whole sign-up form on one screen */
+@media (max-width: 600px) {
+  #book { padding: 14px 14px 28px; }
+  #book > h2 { font-size: 26px; margin-bottom: 10px; }
+  #bookBody > .card { padding: 14px 16px 16px; }
+  #bookBody > .note { margin-bottom: 8px; font-size: 15px; } #bookBody > .note button.link { padding: 0; font-size: 15px; }
+  #f .intro { display: none; }
+  .two { gap: 12px; } .two .field { min-width: 0; }
+  .field { margin-bottom: 10px; } label.top { font-size: 15px; margin-bottom: 3px; }
+  #f input[type=text] { padding: 8px 11px; font-size: 16px; line-height: 1.4; }
+  .picker { gap: 6px; } .picker .day { padding: 9px 11px; font-size: 15px; } .picker .tick { gap: 9px; } .tick input, .consent input { width: 20px; height: 20px; margin-top: 2px; }
+  .consent { font-size: 14px; line-height: 1.45; gap: 9px; }
+  #f .row { margin-top: 0; flex-wrap: nowrap; } #f .row .primary { flex: 1; padding: 11px 20px; font-size: 18px; }
+  .err { margin-top: 6px; min-height: 0; font-size: 15px; }
+  /* booking done, and a parent's own booking */
+  .done img { aspect-ratio: 5 / 2; margin-bottom: 12px; } .done h3, #bookBody .card h3 { font-size: 25px; margin-bottom: 10px; }
+  .okbox { padding: 10px 14px; font-size: 15px; } .done .okbox { font-size: 16px; } .done > p { margin: 10px auto; font-size: 15px; line-height: 1.45; } .done .btn.big, .done button.big { padding: 11px 24px; font-size: 17px; }
+  #bookBody .subhead { margin: 12px 0 2px; font-size: 14px; } #bookBody .picks { font-size: 16px; margin: 0; } #bookBody .easy + .hint { margin: 0; font-size: 13px; }
+  .share { margin-top: 12px; padding: 12px; } .share p { margin: 2px 0 8px; } .linkbox, .row { margin-top: 10px; } #del { margin-top: 10px; }
+}

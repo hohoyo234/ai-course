@@ -14,7 +14,7 @@
   <meta property="og:type" content="website">
   <meta name="description" content="10–15 岁孩子的 AI 课：每堂课学什么、要带什么，家长在线填有空的时间。">
   <meta name="robots" content="noindex">
-  <link rel="stylesheet" href="style.css?v=14">
+  <link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
   <div class="wrap">
@@ -142,7 +142,7 @@ window.AI_COURSE = {
       childName: '孩子的名字或昵称', childNamePh: '例如 JJ',
       age: '年龄', agePh: '例如 12 岁', year: '年级', yearPh: '例如 Year 7',
       parentName: '家长的名字', parentNamePh: '例如 Jess',
-      phone: '手机号', phonePh: '例如 0412 345 678',
+      phone: '手机号', phonePh: '0412 345 678',
       availTitle: '哪些时间能来？', noOptions: '老师还没放上课时间。',
       availHint: '可以多选。之后每周同一时间上课。',
       consent: '我是家长/监护人，同意下面的隐私说明。',
@@ -201,7 +201,7 @@ window.AI_COURSE = {
       childName: 'Child’s name or nickname', childNamePh: 'e.g. JJ',
       age: 'Age', agePh: 'e.g. 12', year: 'Year level', yearPh: 'e.g. Year 7',
       parentName: 'Parent’s name', parentNamePh: 'e.g. Jess',
-      phone: 'Mobile number', phonePh: 'e.g. 0412 345 678',
+      phone: 'Mobile number', phonePh: '0412 345 678',
       availTitle: 'Which times can they come?', noOptions: 'No class times yet.',
       availHint: 'Tick all that work. Classes then repeat weekly.',
       consent: 'I’m the parent/guardian and agree to the privacy note below.',
@@ -476,7 +476,7 @@ window.AI_COURSE = {
     const [age, year] = mid >= 0 ? [a.slice(0, mid), a.slice(mid + 3)] : /[a-z年]/i.test(a) ? ['', a] : [a, ''];
     const [parent, phone] = cut >= 0 ? [c.slice(0, cut), c.slice(cut + 3)] : [c, ''];
     return `<form id="f" class="card" novalidate>
-      ${editing ? '' : `<p class="hint">${t('formIntro')}</p>`}
+      ${editing ? '' : `<p class="hint intro">${t('formIntro')}</p>`}
       <div class="field"><label class="top" for="child">${t('childName')}</label>
         <input type="text" id="child" maxlength="40" autocomplete="off" placeholder="${t('childNamePh')}" value="${esc(d.child_name)}"></div>
       <div class="two">
@@ -484,12 +484,13 @@ window.AI_COURSE = {
           <input type="text" id="age" maxlength="6" autocomplete="off" placeholder="${t('agePh')}" value="${esc(age)}"></div>
         <div class="field"><label class="top" for="year">${t('year')}</label>
           <input type="text" id="year" maxlength="10" autocomplete="off" placeholder="${t('yearPh')}" value="${esc(year)}"></div></div>
+      <div class="two">
       <div class="field"><label class="top" for="parent">${t('parentName')}</label>
         <input type="text" id="parent" maxlength="40" autocomplete="name" placeholder="${t('parentNamePh')}" value="${esc(parent)}"></div>
       <div class="field"><label class="top" for="phone">${t('phone')}</label>
-        <input type="text" id="phone" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="${t('phonePh')}" value="${esc(phone)}"></div>
+        <input type="text" id="phone" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="${t('phonePh')}" value="${esc(phone)}"></div></div>
       <div class="field"><label class="top">${t('availTitle')}</label>
-        <p class="hint">${t('availHint')}</p>
+        <p class="hint intro">${t('availHint')}</p>
         ${state.options.length ? `<div class="picker" id="picker">${state.options.map(o => `<label class="day opt${((d.avail && d.avail.picks) || []).includes(o.id) ? ' on' : ''}">
           <span class="tick"><input type="checkbox" value="${esc(o.id)}"${((d.avail && d.avail.picks) || []).includes(o.id) ? ' checked' : ''}><span>${esc(optLabel(o))}</span></span></label>`).join('')}</div>`
           : `<p class="note">${t('noOptions')}</p>`}</div>
