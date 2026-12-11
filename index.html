@@ -14,12 +14,12 @@
   <meta property="og:type" content="website">
   <meta name="description" content="10–15 岁孩子的 AI 课：每堂课学什么、要带什么，家长在线填有空的时间。">
   <meta name="robots" content="noindex">
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
   <div class="wrap">
     <header class="top">
-      <span class="brand"><img src="img/logo.webp" alt="" height="40"><span id="brandName"></span></span>
+      <a class="brand" href="./" id="home"><img src="img/logo.webp" alt="" height="40"><span id="brandName"></span></a>
       <nav class="links"><a class="opt" href="#lessons" id="navLessons"></a><a class="opt" href="#bring" id="navBring"></a><a href="#book" id="navBook"></a><button id="langBtn" type="button"></button></nav>
     </header>
     <main id="app"></main>
@@ -154,7 +154,7 @@ window.AI_COURSE = {
       thanksTitle: '报名成功！',
       thanks: '老师排好课后，打开您的链接就看得到。请先保存好，不要发给别人。',
       copy: '复制链接', copied: '已复制',
-      mineTitle: '我的报名', minePicks: '我选的时间', picked: '选的时间', shareTitle: '告诉其他家长', share: '复制报名链接', shared: '已复制，去微信粘贴', shareText: '孩子的 AI 课，一起来报名：', easy: '好记的链接', easyHint: '只能看名字和上课时间，不能改。', peekHint: '要改时间，请用报名时保存的链接。', copyMine: '复制我的链接',
+      mineTitle: '我的报名', minePicks: '我选的时间', picked: '选的时间', savedNote: '这台设备报过名。', goMine: '看我的报名', shareTitle: '告诉其他家长', share: '复制报名链接', shared: '已复制，去微信粘贴', easy: '好记的链接', easyHint: '只能看名字和上课时间，不能改。', peekHint: '要改时间，请用报名时保存的链接。', copyMine: '复制我的链接',
       mineWaiting: '报名收到了！老师确认时间后，会显示在这里。',
       mineSession: '排好了，上课时间：',
       mineNotPlaced: '这次没排进去，Jane 老师会联系您。',
@@ -213,7 +213,7 @@ window.AI_COURSE = {
       thanksTitle: 'is booked in!',
       thanks: 'Once we plan the class, your link will show it. Save it now, and keep it private.',
       copy: 'Copy link', copied: 'Copied',
-      mineTitle: 'My booking', minePicks: 'Times I picked', picked: 'Times picked', shareTitle: 'Tell other parents', share: 'Copy the sign-up link', shared: 'Copied. Paste it anywhere', shareText: 'AI for Kids. Come and join us: ', easy: 'Easy link', easyHint: 'Shows the name and class time only. It can’t change anything.', peekHint: 'To change times, use the link you saved when booking.', copyMine: 'Copy my link',
+      mineTitle: 'My booking', minePicks: 'Times I picked', picked: 'Times picked', savedNote: 'This device has a booking.', goMine: 'See my booking', shareTitle: 'Tell other parents', share: 'Copy the sign-up link', shared: 'Copied. Paste it anywhere', easy: 'Easy link', easyHint: 'Shows the name and class time only. It can’t change anything.', peekHint: 'To change times, use the link you saved when booking.', copyMine: 'Copy my link',
       mineWaiting: 'We’ve got your booking! Your class time will show here once the teacher confirms it.',
       mineSession: 'All set — class time:',
       mineNotPlaced: 'Not placed this time — Jane will be in touch.',
@@ -414,8 +414,10 @@ window.AI_COURSE = {
   const readToken = () => {
     const m = location.hash.match(/[#&]t=([0-9a-f-]{20,})/i);
     if (m) { try { localStorage.setItem('aiCourseToken', m[1]); } catch (e) {} return m[1]; }
-    try { return localStorage.getItem('aiCourseToken'); } catch (e) { return null; }
+    return null;
   };
+  // This device has a booking: the home page offers a way to it, without naming the child.
+  const savedToken = () => { try { return localStorage.getItem('aiCourseToken'); } catch (e) { return null; } };
   // The easy link is /#abbylee6888 (child's name + last 4 of the phone). It is
   // guessable, so the database gives it only the name and times.
   const readCode = () => {
@@ -535,7 +537,8 @@ window.AI_COURSE = {
         <p><button type="button" class="link" id="another">${t('another')}</button></p>`;
     }
     if (state.view === 'edit' && state.mine) return banner + formHtml(state.mine, true);
-    return banner + (state.view === 'gone' ? `<p class="note">${t('mineNotFound')}</p>` : '') + formHtml(null, false);
+    const saved = state.view === 'form' && !state.token && savedToken() ? `<p class="note">${t('savedNote')} <button type="button" class="link" id="goMine">${t('goMine')}</button></p>` : '';
+    return banner + saved + (state.view === 'gone' ? `<p class="note">${t('mineNotFound')}</p>` : '') + formHtml(null, false);
   }
 
   function privacy() {
@@ -578,16 +581,17 @@ window.AI_COURSE = {
       try { await navigator.clipboard.writeText(inp.value); } catch (e) { inp.select(); document.execCommand('copy'); }
       copy.textContent = t('copied');
     };
+    const goMine = document.getElementById('goMine');
+    if (goMine) goMine.onclick = () => { location.hash = 't=' + savedToken(); };
     const share = document.getElementById('share');
     if (share) share.onclick = async () => {
-      const text = t('shareText') + homeUrl;
       // Phones open their own share sheet; everything else copies.
       if (navigator.share && matchMedia('(pointer: coarse)').matches) {
-        try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; }
+        try { await navigator.share({ url: homeUrl }); return; } catch (e) { if (e.name === 'AbortError') return; }
       }
-      try { await navigator.clipboard.writeText(text); }
+      try { await navigator.clipboard.writeText(homeUrl); }
       catch (e) {
-        const ta = document.createElement('textarea'); ta.value = text; ta.className = 'off';
+        const ta = document.createElement('textarea'); ta.value = homeUrl; ta.className = 'off';
         document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove();
       }
       share.textContent = t('shared');
@@ -645,6 +649,7 @@ window.AI_COURSE = {
     }
   }
 
+  document.getElementById('home').onclick = (e) => { e.preventDefault(); history.pushState(null, '', location.pathname); location.reload(); };
   document.getElementById('langBtn').onclick = () => { U.setLang(U.lang === 'zh' ? 'en' : 'zh'); render(); };
 
   async function start() {
