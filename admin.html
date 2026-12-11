@@ -6,7 +6,7 @@
   <title>AI 课老师后台</title>
   <meta name="claude:search" content="Teacher side of an AI course booking page: teachers enter their own free times, see bookings, press one button to plan weekly class times of up to eight children, and copy a message for a group chat. Preview copy with sample students.">
   <meta name="robots" content="noindex, nofollow">
-  <link rel="stylesheet" href="admin.css?v=1">
+  <link rel="stylesheet" href="admin.css?v=2">
 </head>
 <body class="admin-page">
   <div class="wrap">
@@ -2733,10 +2733,11 @@ var qrcode = function() {
       return {
         signups: (db.signups || []).map(({ token, ...r }) => r),
         options: await demo.options(),
-        plan: db.plan || null,
+        plan: db.plan || null, me: 'demo', teachers: [{ email: 'demo', name: 'Jane', times: db.times || [] }],
       };
     },
-    async adminSetOptions(list) { const db = load(); db.options = list; save(db); },
+    async adminSetTimes(list) { const db = load(); db.times = list; save(db); },
+    async adminOffer(o, on) { const db = load(); db.options = (await demo.options()).filter(x => x.id !== o.id).concat(on ? [o] : []); save(db); },
     async adminPublish(plan) { const db = load(); db.plan = plan; save(db); },
     async adminDelete(id) { const db = load(); db.signups = (db.signups || []).filter(x => x.id !== id); save(db); },
     // Sample children (names from Haydn's WeChat example), each ticking some
@@ -2781,7 +2782,8 @@ var qrcode = function() {
     adminSignOut: () => sb().auth.signOut(),
     options: async () => (await rpc('course_options')) || [],
     adminLoad: () => rpc('course_admin_list'),
-    adminSetOptions: (list) => rpc('course_admin_set_options', { p: list }),
+    adminSetTimes: (list) => rpc('course_admin_set_times', { p: list }),
+    adminOffer: (o, on) => rpc('course_admin_offer', { p: o, p_on: on }),
     adminPublish: (plan) => rpc('course_admin_publish', { p_plan: plan }),
     adminDelete: (id) => rpc('course_admin_delete', { p_id: id }),
   };
@@ -2805,7 +2807,7 @@ var qrcode = function() {
   U.useLang('zh'); // the teachers' page is in Chinese, whatever the browser says
   const root = document.getElementById('admin');
   const REASON = { no_time: '没勾任何时间', full: '勾的时间都满了' };
-  let data = null, optsBox = null;
+  let data = null;
 
   function loginHtml(msg) {
     return `<section class="login"><img src="img/robot.webp" alt=""><form id="login" class="card"><h2>老师登录</h2>
@@ -2834,7 +2836,7 @@ var qrcode = function() {
 
   async function reload() {
     data = await S.adminLoad();
-    data.signups = data.signups || []; data.options = data.options || [];
+    data.signups = data.signups || []; data.options = data.options || []; data.teachers = data.teachers || [];
     render();
   }
 
@@ -2849,14 +2851,18 @@ var qrcode = function() {
       <div class="hello"><img src="img/robot.webp" alt=""><div><h1>${n ? `有 ${n} 个孩子报名了` : '还没有孩子报名'}</h1>
         <p>${data.plan ? '课表已经发布给家长。' : '课表还没发布。'}</p></div></div>
       ${S.mode === 'demo' ? `<p class="note admin-note">演示版：资料只存在这台电脑上。</p>` : ''}
-      <section><h2>1. 上课时间</h2>
-        <div class="card"><p class="hint" style="margin-top:0">家长只能从这些时间里选。每堂 ${U.hours()} 小时，之后每周同一时间上。</p>
-          <div id="opts" class="picker"></div>
-          <button type="button" class="link" id="addOpt" style="margin-top:8px">+ 加一个时间</button>
-          <div class="row" style="margin-top:12px"><button class="primary" id="saveOpts" type="button">保存上课时间</button><span class="hint" id="savedOpts"></span></div>
+      <section><h2>1. 老师有空的时间</h2>
+        <div class="card"><h3>${esc(myName())}，你哪天有空？</h3>
+          <p class="hint">填几点到几点。一堂课 ${U.hours()} 小时，有空的时间要够长。</p>
+          <div id="mine" class="picker"></div>
+          <button type="button" class="link" id="addMine">+ 加一个时间</button>
+          <div class="row"><button class="primary" id="saveMine" type="button">保存我的时间</button><span class="hint" id="savedMine" role="status"></span></div>
+          <div id="others"></div>
         </div></section>
 
-      <section><h2>2. 报名（${data.signups.length}）</h2>
+      <section><h2>2. 给家长选的时间</h2><div class="card" id="slots"></div></section>
+
+      <section><h2>3. 报名（${data.signups.length}）</h2>
         ${data.signups.length ? `<div class="card tablewrap"><table><thead><tr><th>孩子</th><th>年龄/年级</th><th>家长联系</th><th>能来的时间</th><th></th></tr></thead><tbody>
         ${data.signups.map(s => `<tr><td>${esc(s.child_name)}</td><td>${esc(s.age)}</td><td>${esc(s.contact)}</td>
           <td>${picksOf(s).map(o => esc(label(o))).join('<br>') || '<span class="hint">没勾</span>'}</td>
@@ -2864,14 +2870,14 @@ var qrcode = function() {
         </tbody></table></div>` : `<div class="card hint">还没有人报名。</div>`}
       </section>
 
-      <section><h2>3. 自动排课</h2>
+      <section><h2>4. 自动排课</h2>
         <div class="card"><p class="hint" style="margin-top:0">一班最多 ${C.maxClass} 人。</p>
           <div class="row"><button class="primary big" id="run" type="button">排课</button>
           ${data.plan ? `<span class="hint">上次发布：${esc(new Date(data.plan.published_at || Date.now()).toLocaleString())}</span>` : ''}</div></div>
         <div id="result"></div>
       </section>
 
-      <section><h2>4. 二维码</h2><div class="card grid2">
+      <section><h2>5. 二维码</h2><div class="card grid2">
         <div><label class="top" for="qrurl">家长页面网址</label>
           <input type="text" id="qrurl" value="${esc(location.href.replace(/admin\.html.*$/, ''))}">
           <p class="hint">换网址就改这里。</p>
@@ -2886,50 +2892,108 @@ var qrcode = function() {
     if (data.plan && data.plan.sessions) showResult({ ok: true, sessions: data.plan.sessions, unplaced: data.plan.unplaced || [], ranked: [] }, true);
   }
 
-  // Offered times: [date] 周三  从 [start]  到 3:30（auto）  ✕
-  function optionRows(list) {
-    const box = document.getElementById('opts');
-    const starts = [];
-    for (let m = C.earliest; m + C.lessonMinutes <= C.latest; m += 30) starts.push(m);
+  const me = () => data.teachers.find(t => t.email === data.me);
+  const myName = () => (me() || {}).name || '老师';
+  const today = () => U.isoOf(new Date());
+  const upcoming = (t) => (Array.isArray(t.times) ? t.times : []).filter(x => x.date >= today())
+    .sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start);
+  // Which teachers are free for a whole lesson from `start` on `date`.
+  const whoFree = (date, start) => data.teachers.filter(t => upcoming(t).some(x => x.date === date && x.start <= start && x.end >= start + C.lessonMinutes));
+  const badge = (who) => {
+    if (!who.length) return '<span class="who none">还没有老师填有空</span>';
+    const all = who.length === data.teachers.length && who.length > 1;
+    return `<span class="who${all ? ' all' : ''}">${all ? '' : '只有 '}${who.map(t => esc(t.name)).join(' 和 ')}${all ? ' 都有空' : ' 有空'}</span>`;
+  };
+  // The free times, cut into stretches where the same teachers are free.
+  function freeBlocks() {
+    const out = [];
+    for (const date of [...new Set(data.teachers.flatMap(t => upcoming(t).map(x => x.date)))].sort()) {
+      let cur = null;
+      for (let m = C.earliest; m + C.lessonMinutes <= C.latest; m += 30) {
+        const who = whoFree(date, m), key = who.map(t => t.email).join();
+        if (!key) { cur = null; continue; }
+        if (!cur || cur.key !== key) out.push(cur = { date, who, key, starts: [] });
+        cur.starts.push(m);
+      }
+    }
+    return out.sort((a, b) => b.who.length - a.who.length);
+  }
+
+  // My free times: [date] 周三  从 [..] 到 [..]  ✕
+  function mineRows(list) {
+    const box = document.getElementById('mine');
+    const steps = [];
+    for (let m = C.earliest; m <= C.latest; m += 30) steps.push(m);
+    const sel = (cls, name, v) => `<select class="${cls}" aria-label="${name}">${steps.map(m => `<option value="${m}"${m === v ? ' selected' : ''}>${U.time(m)}</option>`).join('')}</select>`;
     const wd = (iso) => { const d = U.parseDate(iso); return d ? U.T.zh.days[(d.getDay() + 6) % 7] : ''; };
+    const saved = document.getElementById('savedMine');
+    const changed = () => { saved.textContent = '改了还没保存'; };
     function add(o) {
-      box.insertAdjacentHTML('beforeend', `<div class="day on drow">
-        <span class="tick"><input type="date" class="d" value="${esc(o.date || '')}" aria-label="日期"><span class="wd">${wd(o.date)}</span></span>
-        <span class="range"><span class="lbl">从</span><select class="from" aria-label="开始时间">${starts.map(m => `<option value="${m}"${m === o.start ? ' selected' : ''}>${U.time(m)}</option>`).join('')}</select>
-          <span class="lbl">到 <span class="to">${U.time(o.start + C.lessonMinutes)}</span></span></span>
+      box.insertAdjacentHTML('beforeend', `<div class="drow">
+        <span class="tick"><input type="date" class="d" min="${today()}" value="${esc(o.date)}" aria-label="日期"><span class="wd">${wd(o.date)}</span></span>
+        <span class="range"><span class="lbl">从</span>${sel('from', '从几点', o.start)}<span class="lbl">到</span>${sel('to', '到几点', o.end)}</span>
         <button type="button" class="link danger rm" aria-label="删掉这个时间">✕</button></div>`);
-      const r = box.lastElementChild, d = r.querySelector('.d'), f = r.querySelector('.from');
-      r.querySelector('.rm').onclick = () => r.remove();
-      d.onchange = () => { r.querySelector('.wd').textContent = wd(d.value); };
-      f.onchange = () => { r.querySelector('.to').textContent = U.time(+f.value + C.lessonMinutes); };
+      const r = box.lastElementChild, d = r.querySelector('.d');
+      r.querySelector('.rm').onclick = () => { r.remove(); changed(); };
+      r.onchange = () => { r.querySelector('.wd').textContent = wd(d.value); changed(); };
     }
     list.forEach(add);
-    document.getElementById('addOpt').onclick = () => {
-      // Next one: a week after the last, same start time.
-      const all = [...box.querySelectorAll('.drow')], last = all[all.length - 1];
-      const ld = last && U.parseDate(last.querySelector('.d').value);
-      if (ld) ld.setDate(ld.getDate() + 7);
-      add({ date: ld ? U.isoOf(ld) : (C.options[0] || {}).date || '', start: last ? +last.querySelector('.from').value : 13 * 60 });
+    document.getElementById('addMine').onclick = () => {
+      // Next one: a week after the last, same hours.
+      const last = [...box.children].pop(), d = U.parseDate(last ? last.querySelector('.d').value : today());
+      if (d) d.setDate(d.getDate() + (last ? 7 : 1));
+      add({ date: d ? U.isoOf(d) : '', start: last ? +last.querySelector('.from').value : 13 * 60, end: last ? +last.querySelector('.to').value : 17 * 60 });
+      changed();
     };
-    return {
-      value: () => {
-        const seen = new Set();
-        return [...box.querySelectorAll('.drow')].map(r => {
-          const date = r.querySelector('.d').value, start = +r.querySelector('.from').value;
-          return { id: P.optionId(date, start), date, start, end: start + C.lessonMinutes };
-        }).filter(o => o.date && !seen.has(o.id) && seen.add(o.id))
-          .sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start);
-      },
+    document.getElementById('saveMine').onclick = async () => {
+      const rows = [...box.children].map(r => ({ date: r.querySelector('.d').value, start: +r.querySelector('.from').value, end: +r.querySelector('.to').value }));
+      if (rows.some(x => !x.date)) { saved.textContent = '有一行还没填日期'; return; }
+      const bad = rows.find(x => x.end - x.start < C.lessonMinutes);
+      if (bad) { saved.textContent = `${U.dateLabel(U.parseDate(bad.date))} 不够 ${U.hours()} 小时`; return; }
+      try { await S.adminSetTimes(rows); await refresh(); saved.textContent = '已保存'; }
+      catch (e) { saved.textContent = '没保存成功：' + e.message; }
     };
   }
 
+  // Everything that depends on both teachers; redrawn without touching unsaved rows above.
+  function drawSlots() {
+    document.getElementById('others').innerHTML = data.teachers.filter(t => t.email !== data.me).map(t => `<div class="other"><h3>${esc(t.name)} 有空的时间</h3>
+      ${upcoming(t).length ? `<ul>${upcoming(t).map(x => `<li>${esc(U.dateLabel(U.parseDate(x.date)))} ${U.time(+x.start)} – ${U.time(+x.end)}</li>`).join('')}</ul>` : '<p class="hint">还没填。</p>'}</div>`).join('');
+    const blocks = freeBlocks(), slotText = (m) => `${U.time(m)} – ${U.time(m + C.lessonMinutes)}`;
+    const box = document.getElementById('slots');
+    box.innerHTML = `<h3>家长现在可以选</h3>
+      ${data.options.length ? data.options.map((o, i) => {
+        const n = data.signups.filter(s => ((s.avail && s.avail.picks) || []).includes(o.id)).length;
+        return `<div class="slot on"><b>${esc(label(o))}</b>${badge(whoFree(o.date, o.start))}<span class="hint">${n} 人选</span><button type="button" class="link danger" data-close="${i}">不给选了</button></div>`;
+      }).join('') : '<p class="hint">还没有。从下面挑一个。</p>'}
+      <h3>可以再开放的时间</h3>
+      ${blocks.length ? blocks.map((b, i) => `<div class="slot"><b>${esc(U.dateLabel(U.parseDate(b.date)))}</b><select aria-label="上课时间">${b.starts.map(m => `<option value="${m}">${slotText(m)}</option>`).join('')}</select>${badge(b.who)}<button type="button" data-open="${i}">给家长选</button></div>`).join('') : '<p class="hint">老师填了有空的时间，这里就会出现。</p>'}
+      <p class="err" id="slotErr"></p>`;
+    const offer = async (o, on) => { try { await S.adminOffer(o, on); await refresh(); } catch (e) { document.getElementById('slotErr').textContent = '没成功：' + e.message; } };
+    box.querySelectorAll('[data-close]').forEach(b => b.onclick = () => {
+      const o = data.options[b.dataset.close], n = data.signups.filter(s => ((s.avail && s.avail.picks) || []).includes(o.id)).length;
+      if (n && !confirm(`已经有 ${n} 个孩子选了这个时间，确定不给选了？`)) return;
+      offer(o, false);
+    });
+    box.querySelectorAll('[data-open]').forEach(b => {
+      const sel = b.parentElement.querySelector('select'), bl = blocks[b.dataset.open];
+      const id = () => P.optionId(bl.date, +sel.value);
+      const sync = () => { const done = data.options.some(o => o.id === id()); b.disabled = done; b.textContent = done ? '已经开放' : '给家长选'; };
+      const open = data.options.find(o => o.date === bl.date && bl.starts.includes(o.start));
+      if (open) sel.value = open.start;
+      sel.onchange = sync; sync();
+      b.onclick = () => offer({ id: id(), date: bl.date, start: +sel.value, end: +sel.value + C.lessonMinutes }, true);
+    });
+  }
+  async function refresh() {
+    const d = await S.adminLoad();
+    data.options = d.options || []; data.teachers = d.teachers || [];
+    drawSlots();
+  }
+
   function wire() {
-    optsBox = optionRows(data.options);
-    document.getElementById('saveOpts').onclick = async () => {
-      const list = optsBox.value(), msg = document.getElementById('savedOpts');
-      try { await S.adminSetOptions(list); data.options = list; msg.textContent = '已保存，家长页面会显示这些时间'; }
-      catch (e) { msg.textContent = '没保存成功：' + e.message; }
-    };
+    mineRows(me() ? upcoming(me()) : []);
+    drawSlots();
     root.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
       const s = data.signups.find(x => x.id === b.dataset.del);
       if (!confirm(`删除 ${s ? s.child_name : ''} 的报名？删除后找不回来。`)) return;
@@ -2940,15 +3004,14 @@ var qrcode = function() {
     q.oninput = drawQr; drawQr();
     document.getElementById('qrdl').onclick = downloadQr;
     const seed = document.getElementById('seed');
-    if (seed) seed.onclick = async () => { await S.adminSetOptions(optsBox.value()); await S.seed(); reload(); };
+    if (seed) seed.onclick = async () => { await S.seed(); reload(); };
     const wipe = document.getElementById('wipe');
     if (wipe) wipe.onclick = async () => { if (confirm('清空演示资料？')) { await S.reset(); reload(); } };
   }
 
   function run() {
-    // The times on screen, saved or not, so "what if we add Thursday" needs no save first.
     const r = P.plan({
-      options: optsBox.value(), maxClass: C.maxClass,
+      options: data.options, maxClass: C.maxClass,
       students: data.signups.map(s => ({ id: s.id, picks: (s.avail && s.avail.picks) || [] })),
     });
     showResult(r, false);
@@ -2957,7 +3020,7 @@ var qrcode = function() {
   function showResult(r, published) {
     const el = document.getElementById('result');
     if (!r.ok) {
-      el.innerHTML = `<div class="card note" style="margin-top:12px">先在上面加至少一个上课时间。</div>`;
+      el.innerHTML = `<div class="card note" style="margin-top:12px">先在上面开放至少一个时间给家长选。</div>`;
       return;
     }
     const sessions = r.sessions.map((s, i) => `<div class="card session${s.students.length < C.idealMinClass ? ' small' : ''}">
@@ -2968,7 +3031,7 @@ var qrcode = function() {
       </div>`).join('');
     const unplaced = r.unplaced.length ? `<div class="card"><b>排不进去（${r.unplaced.length}）</b>
         <ul>${r.unplaced.map(u => `<li>${esc(nameOf(u.id))}：${REASON[u.reason] || u.reason}</li>`).join('')}</ul>
-        <p class="hint" style="margin:0">可以多加一个上课时间，请家长再勾。</p></div>` : '';
+        <p class="hint" style="margin:0">可以再开放一个时间，请家长再勾。</p></div>` : '';
     const ranked = r.ranked && r.ranked.length ? `<div class="card"><b>每个时间有几个人勾</b><table><tbody>
         ${r.ranked.map(c => `<tr><td>${esc(label(c))}</td><td>${c.kids.length} 人</td></tr>`).join('')}</tbody></table></div>` : '';
     const empty = !r.sessions.length && !r.unplaced.length ? `<div class="card hint">还没有报名，排不了。</div>` : '';
