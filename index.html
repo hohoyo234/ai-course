@@ -7,219 +7,7 @@
   <meta name="claude:search" content="A bilingual Chinese and English page for an AI course for children aged 10 to 15: what each lesson teaches, what to bring, and a form where parents tick the weekly times their child is free. Clean white layout with soft colour accents. Preview copy: answers stay in the viewer's own browser.">
   <meta name="description" content="10–15 岁孩子的 AI 课：每堂课学什么、要带什么，家长在线填有空的时间。">
   <meta name="robots" content="noindex">
-  <style>
-/* Minimal: lots of white, one accent colour, hairlines instead of boxes. */
-:root {
-  --bg: #ffffff;
-  --bg-soft: #f6f6f4;
-  --ink: #111111;
-  --muted: #6b6b6b;
-  --faint: #a3a3a3;
-  --line: #e8e8e6;
-  --accent: #2f5bea;
-  --accent-soft: #eef2fe;
-  --on-accent: #ffffff;
-  --ok: #157f45;
-  --ok-soft: #ecf7f0;
-  --warn: #8a5a00;
-  --bad: #c0362c;
-  --radius: 14px;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0f0f10; --bg-soft: #18181a; --ink: #f2f2f2; --muted: #a0a0a0; --faint: #6a6a6a;
-    --line: #262628; --accent: #7c9cff; --accent-soft: #1a2140; --on-accent: #0b1020;
-    --ok: #6fd39a; --ok-soft: #13261b; --warn: #f0c060; --bad: #ff8a80;
-    color-scheme: dark;
-  }
-}
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 72px; }
-body {
-  margin: 0; background: var(--bg); color: var(--ink);
-  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%;
-}
-.wrap { max-width: 760px; margin: 0 auto; padding: 0 20px; }
-
-/* header */
-header.top {
-  position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center;
-  height: 60px; background: color-mix(in srgb, var(--bg) 88%, transparent);
-  -webkit-backdrop-filter: saturate(1.4) blur(12px); backdrop-filter: saturate(1.4) blur(12px);
-  border-bottom: 1px solid transparent;
-}
-.brand { font-weight: 600; font-size: 15px; letter-spacing: -.01em; }
-.brand .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-right: 8px; vertical-align: 1px; }
-nav.links { display: flex; align-items: center; gap: 18px; font-size: 14px; }
-nav.links a { color: var(--muted); text-decoration: none; }
-nav.links a:hover { color: var(--ink); }
-@media (max-width: 560px) { nav.links a.opt { display: none; } }
-
-/* buttons */
-button, .btn {
-  font: inherit; font-size: 15px; cursor: pointer; border-radius: 999px; border: 1px solid var(--line);
-  background: transparent; color: var(--ink); padding: 9px 18px; text-decoration: none; display: inline-flex;
-  align-items: center; gap: 6px; transition: background .15s, border-color .15s, opacity .15s;
-}
-button:hover, .btn:hover { border-color: var(--faint); }
-.btn.primary, button.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 500; }
-.btn.primary:hover, button.primary:hover { opacity: .86; }
-.btn.big, button.big { padding: 13px 24px; font-size: 16px; }
-button:disabled { opacity: .4; cursor: not-allowed; }
-button.link { border: 0; background: none; color: var(--muted); padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; }
-button.link:hover { color: var(--ink); }
-button.danger, button.link.danger { color: var(--bad); }
-#langBtn { padding: 5px 12px; font-size: 13px; color: var(--muted); }
-
-/* hero */
-.hero { padding: 72px 0 56px; }
-.eyebrow { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin: 0 0 18px; }
-.hero h1 { font-size: clamp(40px, 9vw, 64px); line-height: 1.05; letter-spacing: -.035em; font-weight: 700; margin: 0 0 20px; }
-.hero p.tag { font-size: clamp(17px, 2.6vw, 20px); color: var(--muted); margin: 0 0 28px; max-width: 30em; }
-.facts { display: flex; flex-wrap: wrap; gap: 0; margin: 0 0 36px; padding: 0; list-style: none; color: var(--ink); font-size: 15px; }
-.facts li + li::before { content: "·"; color: var(--faint); margin: 0 10px; }
-.ctas { display: flex; flex-wrap: wrap; gap: 10px; }
-
-/* sections */
-section { padding: 56px 0 8px; border-top: 1px solid var(--line); }
-.hero + section { border-top: 1px solid var(--line); }
-h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 0 0 28px; }
-.card { background: var(--bg-soft); border-radius: var(--radius); padding: 22px; }
-
-.steps { display: grid; gap: 28px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
-.steps .card { background: none; padding: 0; }
-.steps .n { display: block; font-size: 13px; color: var(--faint); font-variant-numeric: tabular-nums; margin-bottom: 6px; }
-.steps h3 { margin: 0 0 6px; font-size: 18px; letter-spacing: -.01em; }
-.steps p { margin: 0; color: var(--muted); font-size: 15px; }
-
-.note { color: var(--muted); font-size: 14px; margin: -12px 0 24px; padding-left: 12px; border-left: 2px solid var(--line); }
-.okbox { background: var(--ok-soft); color: var(--ok); border-radius: 12px; padding: 14px 16px; }
-
-/* lessons: a numbered list, hairline between */
-.lessons { display: grid; gap: 0; }
-.lesson { background: none !important; padding: 28px 0 !important; border-radius: 0 !important; border-top: 1px solid var(--line); display: grid; grid-template-columns: 56px 1fr; gap: 0 8px; }
-.lesson:first-child { border-top: 0; padding-top: 0 !important; }
-.lesson .num { font-size: 15px; font-weight: 600; color: var(--faint); font-variant-numeric: tabular-nums; padding-top: 3px; }
-.lesson .body { min-width: 0; }
-.lesson h3 { margin: 0 0 14px; font-size: 21px; line-height: 1.3; letter-spacing: -.015em; }
-.lesson .cols { display: grid; gap: 18px 28px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-.lesson h4 { margin: 0 0 6px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); font-weight: 600; }
-.lesson ul { margin: 0; padding-left: 18px; color: var(--ink); }
-.lesson li { margin: 0 0 3px; }
-.lesson li::marker { color: var(--faint); }
-.lesson .make { color: var(--ink); }
-.lesson .make::before { content: "→ "; color: var(--accent); }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0 !important; margin: 0; }
-.chips li { background: var(--bg-soft); border-radius: 999px; padding: 3px 11px; font-size: 13px; color: var(--muted); margin: 0; }
-.chips li.extra { background: var(--accent-soft); color: var(--accent); }
-@media (max-width: 520px) { .lesson { grid-template-columns: 1fr; } .lesson .num { margin-bottom: 4px; } }
-
-/* bring */
-.bring-list { list-style: none; padding: 0; margin: 0; }
-.bring-list li { display: flex; gap: 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--line); }
-.bring-list li:last-child { border-bottom: 0; }
-.bring-list .k { flex: none; width: 96px; color: var(--faint); font-size: 14px; }
-.subhead { font-size: 15px; font-weight: 600; margin: 0 0 6px; }
-
-/* form */
-form .field { margin: 0 0 22px; }
-form label.top { display: block; font-weight: 500; font-size: 15px; margin: 0 0 8px; }
-input[type=text], input[type=email], input[type=password], select {
-  font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
-  padding: 11px 14px; width: 100%; transition: border-color .15s, box-shadow .15s;
-}
-input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-select { width: auto; padding: 7px 10px; font-size: 15px; }
-.hint { color: var(--muted); font-size: 14px; margin: 0 0 10px; }
-.err { color: var(--bad); font-size: 14px; min-height: 1.2em; margin: 8px 0 0; }
-
-.picker { display: grid; gap: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--bg); }
-.picker .day { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 11px 14px; border-top: 1px solid var(--line); min-height: 52px; }
-.picker .day:first-child { border-top: 0; }
-.picker .day.on { background: var(--accent-soft); }
-.picker .tick { display: flex; align-items: center; gap: 10px; min-width: 72px; font-weight: 500; cursor: pointer; }
-.picker .tick input, .consent input { width: 19px; height: 19px; accent-color: var(--accent); }
-.picker .range { display: none; align-items: center; gap: 8px; flex-wrap: wrap; }
-.picker .day.on .range { display: flex; }
-.picker .lbl { color: var(--muted); font-size: 14px; }
-.consent { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; }
-.consent input { margin-top: 3px; flex: none; }
-
-#f.card, #bookBody > .card { background: var(--bg); border: 1px solid var(--line); padding: 26px; }
-@media (max-width: 520px) { #f.card, #bookBody > .card { padding: 18px; } }
-.linkbox { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 0; }
-.linkbox input { flex: 1 1 240px; font-size: 14px; color: var(--muted); }
-.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-
-.privacy .card { background: none; padding: 0; }
-.privacy ul { margin: 0; padding-left: 18px; color: var(--muted); }
-.privacy li { margin: 0 0 8px; }
-footer { color: var(--faint); font-size: 13px; padding: 56px 0 48px; margin-top: 48px; border-top: 1px solid var(--line); }
-[hidden] { display: none !important; }
-
-/* admin */
-table { border-collapse: collapse; width: 100%; font-size: 15px; }
-th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-th { color: var(--faint); font-weight: 600; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; }
-.tablewrap { overflow-x: auto; }
-.session { border-left: 3px solid var(--ok); }
-.session.small { border-left-color: var(--warn); }
-.session h3 { margin: 0 0 4px; font-size: 17px; }
-.grid2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-textarea { font: 14px/1.5 ui-monospace, Menlo, monospace; width: 100%; min-height: 160px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); padding: 12px; }
-#qr canvas { width: 200px; height: 200px; image-rendering: pixelated; background: #fff; padding: 8px; border-radius: 12px; border: 1px solid var(--line); }
-.admin-page h2 { font-size: 18px; letter-spacing: -.01em; text-transform: none; color: var(--ink); }
-.admin-page .wrap { max-width: 960px; }
-@media (max-width: 520px) { th:nth-child(4), td:nth-child(4) { min-width: 160px; } }
-
-/* ===== A little colour (still minimal) =====
-   Six friendly colours; each lesson and step takes one. Soft tints are mixed
-   with the background, so they work in dark mode too. */
-:root { --c1: #3b6cf6; --c2: #ff6b4a; --c3: #12a86b; --c4: #f2a900; --c5: #8b5cf6; --c6: #ec4899; }
-.facts li, .steps .card, .lesson { --cs: color-mix(in srgb, var(--c) 13%, var(--bg)); }
-.btn.primary, button.primary { background: var(--c1); border-color: var(--c1); color: #fff; }
-.brand .dot { background: linear-gradient(135deg, var(--c1), var(--c6)); width: 10px; height: 10px; }
-
-.hero { position: relative; }
-.hero::before {
-  content: ""; position: absolute; z-index: -1; inset: 0 -40vw 0 -40vw; pointer-events: none;
-  background:
-    radial-gradient(420px 260px at 78% 18%, color-mix(in srgb, var(--c6) 20%, transparent), transparent 70%),
-    radial-gradient(460px 300px at 92% 70%, color-mix(in srgb, var(--c4) 22%, transparent), transparent 70%),
-    radial-gradient(520px 320px at 55% 40%, color-mix(in srgb, var(--c1) 16%, transparent), transparent 70%);
-}
-html, body { overflow-x: clip; }
-.eyebrow { color: var(--c1); }
-.hero h1 { background: linear-gradient(100deg, var(--ink) 55%, var(--c1) 80%, var(--c5)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.facts { gap: 8px; }
-.facts li + li::before { content: none; }
-.facts li { padding: 5px 13px; border-radius: 999px; font-size: 14px; background: var(--cs); color: var(--c); }
-.facts li:nth-child(1) { --c: var(--c1); } .facts li:nth-child(2) { --c: var(--c2); } .facts li:nth-child(3) { --c: var(--c3); } .facts li:nth-child(4) { --c: var(--c5); }
-
-.steps .card:nth-child(1) { --c: var(--c1); } .steps .card:nth-child(2) { --c: var(--c2); } .steps .card:nth-child(3) { --c: var(--c3); }
-.steps .n { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--cs); color: var(--c); font-weight: 700; font-size: 13px; margin-bottom: 12px; }
-
-.lesson:nth-child(6n+1) { --c: var(--c1); } .lesson:nth-child(6n+2) { --c: var(--c2); }
-.lesson:nth-child(6n+3) { --c: var(--c3); } .lesson:nth-child(6n+4) { --c: var(--c4); }
-.lesson:nth-child(6n+5) { --c: var(--c5); } .lesson:nth-child(6n+6) { --c: var(--c6); }
-.lesson .num { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--cs); color: var(--c); font-size: 14px; font-weight: 700; padding: 0; }
-.lesson .make::before { color: var(--c); }
-.lesson .make { font-weight: 500; }
-.chips li.extra { background: var(--cs); color: var(--c); }
-
-h2::before { content: ""; display: inline-block; width: 14px; height: 3px; border-radius: 2px; background: var(--c1); margin-right: 10px; vertical-align: 4px; }
-.picker .day.on { background: color-mix(in srgb, var(--c1) 9%, var(--bg)); }
-.bring-list .k { color: var(--c1); font-weight: 500; }
-.drow input[type=date] { width: auto; padding: 7px 10px; font-size: 15px; }
-.drow .wd { color: var(--muted); font-size: 14px; min-width: 2.5em; }
-.drow .rm { margin-left: auto; text-decoration: none; padding: 4px 6px; }
-.admin-note { margin: 20px 0 0; }
-.picker label.opt { cursor: pointer; }
-.picker .opt .tick { font-weight: 500; }
-
-</style>
+  <link rel="stylesheet" href="style.css?v=1">
 </head>
 <body>
   <div class="wrap">
@@ -617,6 +405,7 @@ window.AI_COURSE = {
 })();
 
 </script>
+  <script src="fun.js?v=1"></script>
   <script>
 /* ===== AI course: the parents' page ===== */
 (function () {
@@ -638,15 +427,15 @@ window.AI_COURSE = {
   const optLabel = (o) => `${U.dateLabel(U.parseDate(o.date))} ${U.time(o.start)} – ${U.time(o.end)}`;
 
   function hero() {
-    return `<section class="hero">
-      <p class="eyebrow">${t('eyebrow')}</p>
+    return `<section class="hero cut"><div>
       <h1>${t('title')}</h1>
       <p class="tag">${t('tagline')}</p>
-      <ul class="facts">${(state.options[0] ? [t('starts')(U.dateLabel(U.parseDate(state.options[0].date)))] : []).concat(t('facts')(C.ages, U.hours(), C.maxClass)).map(f => `<li>${f}</li>`).join('')}</ul>
-      <div class="ctas"><a class="btn primary big" href="#book">${t('ctaBook')}</a><a class="btn big" href="#lessons">${t('ctaLessons')}</a></div>
+      <div class="ctas"><a class="btn primary big" href="#book">${t('ctaBook')}</a><a class="btn big" href="#lessons">${t('ctaLessons')}</a></div></div>
+      <button type="button" class="art" aria-label="${t('title')}"><img src="img/hero.webp" width="1200" height="896" alt=""></button>
     </section>
-    <section><h2>${t('howTitle')}</h2><div class="steps">
-      ${t('how').map((s, i) => `<div class="card"><span class="n">0${i + 1}</span><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('')}
+    <section><ul class="facts">${(state.options[0] ? [t('starts')(U.dateLabel(U.parseDate(state.options[0].date)))] : []).concat(t('facts')(C.ages, U.hours(), C.maxClass)).map(f => `<li>${f}</li>`).join('')}</ul>
+      <h2>${t('howTitle')}</h2><div class="steps">
+      ${t('how').map((s, i) => `<div class="card"><span class="n">${i + 1}</span><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('')}
     </div></section>`;
   }
 
@@ -656,28 +445,22 @@ window.AI_COURSE = {
       <p class="note">${t('draft')}</p>
       <div class="lessons">${C.lessons.map((l, i) => {
         const extra = pick(l.bring) || [];
-        return `<article class="card lesson">
-          <div class="num" aria-label="${t('lessonN')(i + 1)}">${String(i + 1).padStart(2, '0')}</div>
-          <div class="body">
+        return `<article class="lesson"><img src="img/lesson${i + 1}.webp" width="800" height="597" alt="" loading="lazy">
+          <div class="num">${t('lessonN')(i + 1)}</div>
           <h3>${esc(pick(l.title))}</h3>
-          <div class="cols">
-            <div><h4>${t('learn')}</h4><ul>${pick(l.learn).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
-            <div><h4>${t('make')}</h4><div class="make">${esc(pick(l.make))}</div>
-              ${extra.length ? `<h4 style="margin-top:18px">${t('bringExtra')}</h4>
-              <ul class="chips">${extra.map(x => `<li class="extra">${esc(x)}</li>`).join('')}</ul>` : ''}
-            </div>
-          </div>
-          </div>
+          <p class="make"><b>${t('make')}</b> ${esc(pick(l.make))}</p>
+          <details><summary>${t('learn')}</summary><ul>${pick(l.learn).map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>
+          ${extra.length ? `<p class="extra"><b>${t('bringExtra')}</b> ${extra.map(esc).join(U.lang === 'zh' ? '、' : ', ')}</p>` : ''}
         </article>`;
       }).join('')}</div>
     </section>
-    <section id="bring"><h2>${t('bringTitle')}</h2>
+    <section id="bring" class="pack"><h2>${t('bringTitle')}</h2>
       <ul class="bring-list">
         <li><span class="k">${t('bringAlwaysLabel')}</span><span>${always.map(esc).join(U.lang === 'zh' ? '、' : ', ')}</span></li>
         ${C.lessons.map((l, i) => (pick(l.bring) || []).length ? `<li><span class="k">${t('lessonN')(i + 1)}</span><span>${(pick(l.bring)).map(esc).join(U.lang === 'zh' ? '、' : ', ')}</span></li>` : '').join('')}
       </ul>
     </section>
-    <section><h2>${t('tbdTitle')}</h2><p style="margin:0">${t('tbd')}</p></section>`;
+    <section class="place"><h2>${t('tbdTitle')}</h2><p>${t('tbd')}</p></section>`;
   }
 
   function formHtml(d, editing) {
@@ -737,8 +520,8 @@ window.AI_COURSE = {
     document.getElementById('navBring').textContent = t('bringTitle');
     document.getElementById('navBook').textContent = t('navBook');
     document.getElementById('foot').textContent = t('footer');
-    app.innerHTML = hero() + lessons()
-      + `<section id="book"><h2>${state.view === 'mine' || state.view === 'edit' ? t('mineTitle') : t('formTitle')}</h2><div id="bookBody">${bookHtml()}</div></section>`
+    app.innerHTML = hero() + window.CourseFun.gameHtml() + lessons()
+      + `<section id="book" class="cut"><h2>${state.view === 'mine' || state.view === 'edit' ? t('mineTitle') : t('formTitle')}</h2><div id="bookBody">${bookHtml()}</div></section>`
       + privacy();
     wireBook();
   }
@@ -802,7 +585,7 @@ window.AI_COURSE = {
         state.token = await S.submit(d);
         try { localStorage.setItem('aiCourseToken', state.token); } catch (e2) {}
         try { history.replaceState(null, '', `#t=${state.token}`); } catch (e2) {}
-        state.view = 'thanks';
+        state.view = 'thanks'; window.CourseFun.confetti(btn);
       }
       state.err = ''; renderBook();
       document.getElementById('book').scrollIntoView();
