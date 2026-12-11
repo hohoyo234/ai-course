@@ -14,7 +14,7 @@
   <meta property="og:type" content="website">
   <meta name="description" content="10–15 岁孩子的 AI 课：每堂课学什么、要带什么，家长在线填有空的时间。">
   <meta name="robots" content="noindex">
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
   <div class="wrap">
@@ -145,7 +145,7 @@ window.AI_COURSE = {
       phone: '手机号', phonePh: '例如 0412 345 678',
       availTitle: '哪些时间能来？', noOptions: '老师还没放上课时间。',
       availHint: '可以多选。之后每周同一时间上课。',
-      consent: '我是家长/监护人，同意下面的资料说明。',
+      consent: '我是家长/监护人，同意下面的隐私说明。',
       submit: '提交', saving: '正在保存…', saveChanges: '保存修改',
       errName: '请填孩子的名字或昵称', errAge: '请填年龄', errYear: '请填年级', errParent: '请填家长的名字', errPhone: '请填正确的手机号',
       errAvail: '请至少勾一个时间', errConsent: '请先勾选同意', errSave: '没保存成功，请再试一次：',
@@ -161,13 +161,13 @@ window.AI_COURSE = {
       mineNotFound: '找不到这个报名。',
       another: '给另一个孩子报名',
       edit: '改时间', del: '删除我的资料', delConfirm: '确定删除？', deleted: '已删除。',
-      privacyTitle: '资料怎么用',
+      privacyTitle: '隐私说明',
       privacy: [
         '只用来排课和联系家长，不给别人。',
         '只有 Jane 和 Haydn 看得到。',
         '可以随时改或删；课程结束后删除。',
       ],
-      footer: '有问题请直接联系 Jane 老师', brand: 'AI 课',
+      footer: '有问题请发邮件给 Jane 老师：', brand: 'AI 课',
     },
     en: {
       lang: '中文',
@@ -220,13 +220,13 @@ window.AI_COURSE = {
       mineNotFound: 'Booking not found.',
       another: 'Book another child',
       edit: 'Change times', del: 'Delete my information', delConfirm: 'Delete it?', deleted: 'Deleted.',
-      privacyTitle: 'How we use this information',
+      privacyTitle: 'Privacy',
       privacy: [
         'Only used to plan classes and contact you.',
         'Only Jane and Haydn can see it.',
         'Change or delete any time; deleted when the course ends.',
       ],
-      footer: 'Questions? Contact Jane directly', brand: 'AI for Kids',
+      footer: 'Questions? Email Jane:', brand: 'AI for Kids',
     },
   };
 
@@ -553,7 +553,7 @@ window.AI_COURSE = {
     document.getElementById('navLessons').textContent = t('navLessons');
     document.getElementById('navBring').textContent = t('bringTitle');
     document.getElementById('navBook').textContent = t('navBook');
-    document.getElementById('foot').textContent = t('footer');
+    document.getElementById('foot').innerHTML = `${t('footer')} <a href="mailto:zxinyu805@gmail.com">zxinyu805@gmail.com</a>`;
     const own = ['mine', 'edit', 'peek'].includes(state.view);
     const book = `<section id="book" class="cut"><h2>${own ? t('mineTitle') : t('formTitle')}</h2><div id="bookBody">${bookHtml()}</div></section>`;
     const rest = hero() + window.CourseFun.gameHtml() + lessons();
