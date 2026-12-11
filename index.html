@@ -7,7 +7,7 @@
   <meta name="claude:search" content="A bilingual Chinese and English page for an AI course for children aged 10 to 15: what each lesson teaches, what to bring, and a form where parents tick the weekly times their child is free. Clean white layout with soft colour accents. Preview copy: answers stay in the viewer's own browser.">
   <meta name="description" content="10–15 岁孩子的 AI 课：每堂课学什么、要带什么，家长在线填有空的时间。">
   <meta name="robots" content="noindex">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <div class="wrap">
@@ -161,7 +161,7 @@ window.AI_COURSE = {
       thanksTitle: '收到了，谢谢！',
       thanks: '请保存这个链接，用来改时间、看上课时间。',
       copy: '复制链接', copied: '已复制',
-      mineTitle: '我的报名',
+      mineTitle: '我的报名', minePicks: '我选的时间', copyMine: '复制我的链接',
       mineWaiting: '还在排，排好会显示在这里。',
       mineSession: '排好了，上课时间：',
       mineNotPlaced: '这次没排进去，Jane 老师会联系您。',
@@ -221,7 +221,7 @@ window.AI_COURSE = {
       thanksTitle: 'Got it, thank you!',
       thanks: 'Keep this link to change times or see your class.',
       copy: 'Copy link', copied: 'Copied',
-      mineTitle: 'My booking',
+      mineTitle: 'My booking', minePicks: 'Times I picked', copyMine: 'Copy my link',
       mineWaiting: 'Still planning — your time will show here.',
       mineSession: 'All set — class time:',
       mineNotPlaced: 'Not placed this time — Jane will be in touch.',
@@ -503,11 +503,12 @@ window.AI_COURSE = {
       const dates = m.session && m.session.date ? U.lessonDates(m.session.date, m.session.day, C.lessons.length) : [];
       const status = m.session ? `<div class="okbox">${t('mineSession')}<br><b style="font-size:19px">${esc(U.span(m.session))}</b></div>
         ${dates.length ? `<h4 class="subhead" style="margin:16px 0 6px">${t('datesTitle')}</h4><ul class="bring-list">${dates.map((d, i) => `<li><span class="k">${t('lessonN')(i + 1)}</span><span>${esc(U.dateLabel(d))}</span></li>`).join('')}</ul>` : ''}`
-        : m.published ? `<p class="note">${t('mineNotPlaced')}</p>` : `<p class="note">${t('mineWaiting')}</p>`;
+        : `<div class="okbox wait">${m.published ? t('mineNotPlaced') : t('mineWaiting')}</div>`;
       return `${banner}<div class="card"><h3 style="margin-top:0">${esc(m.child_name)} · ${esc(m.age)}</h3>${status}
-        <p class="hint" style="margin-top:12px">${state.options.filter(o => ((m.avail && m.avail.picks) || []).includes(o.id)).map(o => esc(optLabel(o))).join('<br>')}</p>
-        <div class="linkbox"><input type="text" readonly id="mylink" value="${esc(linkFor(state.token))}"><button type="button" id="copy">${t('copy')}</button></div>
-        <div class="row" style="margin-top:12px"><button type="button" id="edit">${t('edit')}</button><button type="button" class="link danger" id="del">${t('del')}</button></div></div>
+        <h4 class="subhead">${t('minePicks')}</h4><p class="picks">${state.options.filter(o => ((m.avail && m.avail.picks) || []).includes(o.id)).map(o => esc(optLabel(o))).join('<br>')}</p>
+        <input type="text" readonly id="mylink" class="off" tabindex="-1" aria-hidden="true" value="${esc(linkFor(state.token))}">
+        <div class="row"><button type="button" class="primary" id="copy">${t('copyMine')}</button><button type="button" id="edit">${t('edit')}</button></div>
+        <button type="button" class="link danger" id="del">${t('del')}</button></div>
         <p><button type="button" class="link" id="another">${t('another')}</button></p>`;
     }
     if (state.view === 'edit' && state.mine) return banner + formHtml(state.mine, true);
@@ -527,9 +528,11 @@ window.AI_COURSE = {
     document.getElementById('navBring').textContent = t('bringTitle');
     document.getElementById('navBook').textContent = t('navBook');
     document.getElementById('foot').textContent = t('footer');
-    app.innerHTML = hero() + window.CourseFun.gameHtml() + lessons()
-      + `<section id="book" class="cut"><h2>${state.view === 'mine' || state.view === 'edit' ? t('mineTitle') : t('formTitle')}</h2><div id="bookBody">${bookHtml()}</div></section>`
-      + privacy();
+    const own = state.view === 'mine' || state.view === 'edit';
+    const book = `<section id="book" class="cut"><h2>${own ? t('mineTitle') : t('formTitle')}</h2><div id="bookBody">${bookHtml()}</div></section>`;
+    const rest = hero() + window.CourseFun.gameHtml() + lessons();
+    // A parent opening their own link sees their booking first.
+    app.innerHTML = (own ? book + rest : rest + book) + privacy();
     wireBook();
   }
   function renderBook() {

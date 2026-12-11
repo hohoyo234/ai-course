@@ -146,3 +146,12 @@ footer { background: var(--navy); color: var(--white); padding: 36px var(--gutte
 
 /* notes inside the booking card: no pull-up, it overlapped the name */
 #bookBody .card .note { margin: 10px 0 0; }
+
+/* a parent's own booking */
+#bookBody .card h3 { font-size: 30px; margin-bottom: 16px; }
+.okbox.wait { background: #fff1cc; color: #6b4300; font-weight: 600; }
+.subhead { font-size: 16px; color: var(--muted); margin: 22px 0 4px; }
+.picks { margin: 0; font-size: 20px; font-weight: 600; }
+.off { position: absolute !important; left: -9999px; width: 1px !important; }
+#del { margin-top: 18px; }
+#another { margin-top: 8px; }
