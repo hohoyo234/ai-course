@@ -143,3 +143,6 @@ footer { background: var(--navy); color: var(--white); padding: 36px var(--gutte
 @keyframes pop { from { transform: scale(.7) rotate(-4deg); opacity: 0; } }
 @keyframes wiggle { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } html { scroll-behavior: auto; } }
+
+/* notes inside the booking card: no pull-up, it overlapped the name */
+#bookBody .card .note { margin: 10px 0 0; }

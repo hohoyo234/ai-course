@@ -2863,7 +2863,7 @@ var qrcode = function() {
       <section><h2>2. 给家长选的时间</h2><div class="card" id="slots"></div></section>
 
       <section><h2>3. 报名（${data.signups.length}）</h2>
-        ${data.signups.length ? `<div class="card tablewrap"><table><thead><tr><th>孩子</th><th>年龄/年级</th><th>家长联系</th><th>能来的时间</th><th></th></tr></thead><tbody>
+        ${data.signups.length ? `<div class="card tablewrap"><table><thead><tr><th>孩子</th><th>年龄/年级</th><th>家长和手机号</th><th>能来的时间</th><th></th></tr></thead><tbody>
         ${data.signups.map(s => `<tr><td>${esc(s.child_name)}</td><td>${esc(s.age)}</td><td>${esc(s.contact)}</td>
           <td>${picksOf(s).map(o => esc(label(o))).join('<br>') || '<span class="hint">没勾</span>'}</td>
           <td><button class="link danger" data-del="${esc(s.id)}" type="button">删除</button></td></tr>`).join('')}

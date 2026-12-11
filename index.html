@@ -7,7 +7,7 @@
   <meta name="claude:search" content="A bilingual Chinese and English page for an AI course for children aged 10 to 15: what each lesson teaches, what to bring, and a form where parents tick the weekly times their child is free. Clean white layout with soft colour accents. Preview copy: answers stay in the viewer's own browser.">
   <meta name="description" content="10–15 岁孩子的 AI 课：每堂课学什么、要带什么，家长在线填有空的时间。">
   <meta name="robots" content="noindex">
-  <link rel="stylesheet" href="style.css?v=1">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <div class="wrap">
@@ -148,12 +148,13 @@ window.AI_COURSE = {
       formIntro: '不用填学校、住址，也不用照片。',
       childName: '孩子的名字或昵称', childNamePh: '例如 JJ',
       age: '年龄或年级', agePh: '例如 12 岁 / Year 7',
-      contact: '家长的联系方式', contactPh: '微信、电话或邮箱',
+      parentName: '家长的名字', parentNamePh: '例如 Haydn',
+      phone: '手机号', phonePh: '例如 0412 345 678',
       availTitle: '哪些时间能来？', noOptions: '老师还没放上课时间。',
       availHint: '可以多选。之后每周同一时间上课。',
       consent: '我是家长/监护人，同意下面的资料说明。',
       submit: '提交', saving: '正在保存…', saveChanges: '保存修改',
-      errName: '请填孩子的名字或昵称', errAge: '请填年龄或年级', errContact: '请填一个联系方式',
+      errName: '请填孩子的名字或昵称', errAge: '请填年龄或年级', errParent: '请填家长的名字', errPhone: '请填正确的手机号',
       errAvail: '请至少勾一个时间', errConsent: '请先勾选同意', errSave: '没保存成功，请再试一次：',
       demoOff: '报名还没开放。',
       demoOn: '演示版：资料只存在这台设备上。',
@@ -207,12 +208,13 @@ window.AI_COURSE = {
       formIntro: 'No school, address or photos needed.',
       childName: 'Child’s name or nickname', childNamePh: 'e.g. JJ',
       age: 'Age or year level', agePh: 'e.g. 12 / Year 7',
-      contact: 'Parent contact', contactPh: 'WeChat, phone or email',
+      parentName: 'Parent’s name', parentNamePh: 'e.g. Haydn',
+      phone: 'Mobile number', phonePh: 'e.g. 0412 345 678',
       availTitle: 'Which times can they come?', noOptions: 'No class times yet.',
       availHint: 'Tick all that work. Classes then repeat weekly.',
       consent: 'I’m the parent/guardian and agree to the privacy note below.',
       submit: 'Send', saving: 'Saving…', saveChanges: 'Save changes',
-      errName: 'Please enter your child’s name or nickname', errAge: 'Please enter an age or year level', errContact: 'Please enter one way to contact you',
+      errName: 'Please enter your child’s name or nickname', errAge: 'Please enter an age or year level', errParent: 'Please enter the parent’s name', errPhone: 'Please enter a valid mobile number',
       errAvail: 'Please tick at least one time', errConsent: 'Please tick the agreement first', errSave: 'Couldn’t save — please try again: ',
       demoOff: 'Booking isn’t open yet.',
       demoOn: 'Demo: answers stay on this device.',
@@ -465,14 +467,19 @@ window.AI_COURSE = {
 
   function formHtml(d, editing) {
     d = d || {};
+    // Saved together in `contact` as "Haydn · 0412 345 678".
+    const c = d.contact || '', cut = c.lastIndexOf(' · ');
+    const [parent, phone] = cut >= 0 ? [c.slice(0, cut), c.slice(cut + 3)] : [c, ''];
     return `<form id="f" class="card" novalidate>
       ${editing ? '' : `<p class="hint">${t('formIntro')}</p>`}
       <div class="field"><label class="top" for="child">${t('childName')}</label>
         <input type="text" id="child" maxlength="40" autocomplete="off" placeholder="${t('childNamePh')}" value="${esc(d.child_name)}"></div>
       <div class="field"><label class="top" for="age">${t('age')}</label>
         <input type="text" id="age" maxlength="20" autocomplete="off" placeholder="${t('agePh')}" value="${esc(d.age)}"></div>
-      <div class="field"><label class="top" for="contact">${t('contact')}</label>
-        <input type="text" id="contact" maxlength="80" placeholder="${t('contactPh')}" value="${esc(d.contact)}"></div>
+      <div class="field"><label class="top" for="parent">${t('parentName')}</label>
+        <input type="text" id="parent" maxlength="40" autocomplete="name" placeholder="${t('parentNamePh')}" value="${esc(parent)}"></div>
+      <div class="field"><label class="top" for="phone">${t('phone')}</label>
+        <input type="text" id="phone" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="${t('phonePh')}" value="${esc(phone)}"></div>
       <div class="field"><label class="top">${t('availTitle')}</label>
         <p class="hint">${t('availHint')}</p>
         ${state.options.length ? `<div class="picker" id="picker">${state.options.map(o => `<label class="day opt${((d.avail && d.avail.picks) || []).includes(o.id) ? ' on' : ''}">
@@ -564,13 +571,14 @@ window.AI_COURSE = {
   async function onSubmit(e) {
     e.preventDefault();
     const editing = state.view === 'edit';
+    const parent = document.getElementById('parent').value.trim(), phone = document.getElementById('phone').value.trim();
     const d = {
       child_name: document.getElementById('child').value.trim(),
       age: document.getElementById('age').value.trim(),
-      contact: document.getElementById('contact').value.trim(),
+      contact: `${parent} · ${phone}`,
       avail: { picks: [...document.querySelectorAll('#picker input:checked')].map(x => x.value) },
     };
-    const err = !d.child_name ? t('errName') : !d.age ? t('errAge') : d.contact.length < 3 ? t('errContact')
+    const err = !d.child_name ? t('errName') : !d.age ? t('errAge') : !parent ? t('errParent') : !/^\+?[\d\s()-]+$/.test(phone) || phone.replace(/\D/g, '').length < 8 ? t('errPhone')
       : !d.avail.picks.length ? t('errAvail')
       : (!editing && !document.getElementById('consent').checked) ? t('errConsent') : '';
     const errEl = document.getElementById('err');
