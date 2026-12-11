@@ -8,13 +8,13 @@
   <link rel="icon" href="img/icon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <meta property="og:title" content="孩子的 AI 课 · AI for Kids">
-  <meta property="og:description" content="用 AI 画画、写故事、做小游戏。10–15 岁，小班上课。">
+  <meta property="og:description" content="用 AI 做出自己的游戏、网站和小工具。10–15 岁，小班上课。">
   <meta property="og:image" content="https://course.fliptus.com/img/share.jpg">
   <meta property="og:url" content="https://course.fliptus.com/">
   <meta property="og:type" content="website">
   <meta name="description" content="10–15 岁孩子的 AI 课：每堂课学什么、要带什么，家长在线填有空的时间。">
   <meta name="robots" content="noindex">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
   <div class="wrap">
@@ -57,62 +57,47 @@ window.AI_COURSE = {
     en: ['Laptop or tablet (a laptop is better)', 'Charger', 'A water bottle', 'The child’s Google account and password (under 13: a parent sets it up with Google Family Link)'],
   },
 
-  // DRAFT lessons — 6 × 2.5 h for ages 10–15. The number of lessons is not
-  // decided yet; add or remove entries and the page follows.
+  // Lessons, 2.5 h each (Jane, 2026-12-11). Add or remove entries and the page follows.
   lessons: [
     {
-      title: { zh: '认识 AI：怎么跟 AI 说话', en: 'Meet AI: how to talk to it' },
+      img: 'lesson5',
+      title: { zh: '做出自己的第一个作品', en: 'Make your very first project' },
       learn: {
-        zh: ['AI 是什么、能做什么、做不到什么', '怎么把问题问清楚，让 AI 回答得更好', '一起找出 AI 说错的地方'],
-        en: ['What AI is, what it can and can’t do', 'Asking clear questions so AI answers well', 'Spotting when AI gets it wrong'],
+        zh: ['选一个：做数学小游戏，或做自己想做的', '先做最简单的版本，再一点一点加', '找 bug、修 bug', '上台讲：做了什么、怎么玩、怎么做的'],
+        en: ['Pick one: a maths game, or your own idea', 'Make the simplest version first, then add to it bit by bit', 'Find bugs and fix them', 'Present it: what it is, how to play, how you made it'],
       },
-      make: { zh: '一张 AI 帮忙做的「我的自我介绍」小海报', en: 'An “All about me” mini poster made with AI' },
+      make: { zh: '一个能玩的小作品 + 上台展示', en: 'A small project that works + a short presentation' },
+      bring: { zh: ['一个想做的点子（没想到也没关系）'], en: ['An idea (it’s fine if you don’t have one yet)'] },
+    },
+    {
+      img: 'build',
+      title: { zh: '给作品做网站或 app', en: 'Turn it into a website or app' },
+      learn: {
+        zh: ['选一个：网站，还是手机上能用的 app', '写清楚这是什么、怎么玩', '让别人打开链接就能用'],
+        en: ['Pick one: a website, or an app that works on a phone', 'Explain clearly what it is and how to use it', 'Share a link anyone can open'],
+      },
+      make: { zh: '自己作品的网站或 app', en: 'A website or app for your project' },
       bring: { zh: [], en: [] },
     },
     {
-      title: { zh: 'AI 画画：用文字变出图', en: 'AI art: turning words into pictures' },
+      img: 'lesson6',
+      title: { zh: '把作品介绍给别人', en: 'Tell people about it' },
       learn: {
-        zh: ['用文字描述画面：人物、颜色、风格', '一步一步改，让图越来越接近想要的', '图片的版权和尊重别人的作品'],
-        en: ['Describing a picture: character, colours, style', 'Improving a picture step by step', 'Copyright and respecting other people’s work'],
+        zh: ['用一句话说清楚作品好在哪里', '做海报和小视频', '听大家的意见，再改好', '保护自己：不放名字、地址、照片'],
+        en: ['Say what’s great about it in one sentence', 'Make a poster and a short video', 'Listen to feedback and improve it', 'Stay safe: no names, addresses or photos'],
       },
-      make: { zh: '自己设计的角色卡或漫画封面', en: 'A character card or comic cover of their own' },
+      make: { zh: '一张海报 + 一段介绍', en: 'A poster + a short pitch' },
       bring: { zh: [], en: [] },
     },
     {
-      title: { zh: 'AI 一起写故事', en: 'Writing a story with AI' },
+      img: 'family',
+      title: { zh: '帮爸爸妈妈省时间', en: 'Save Mum and Dad some time' },
       learn: {
-        zh: ['和 AI 一起想点子、写故事、改故事', '自己的想法和 AI 的帮忙怎么分开', '为什么不能直接交 AI 写的作业'],
-        en: ['Brainstorming, writing and editing a story with AI', 'Keeping your own ideas yours', 'Why handing in AI-written homework isn’t OK'],
+        zh: ['问爸爸妈妈：每天什么事最花时间', '做一个小工具，比如买菜清单、家务表', '请爸爸妈妈试用，再改好'],
+        en: ['Ask Mum and Dad what takes up their time', 'Build a small helper, like a shopping list or a chores chart', 'Let them try it, then improve it'],
       },
-      make: { zh: '一本 4 页的小绘本（文字 + 图）', en: 'A 4-page picture book (words + pictures)' },
-      bring: { zh: [], en: [] },
-    },
-    {
-      title: { zh: '教电脑认东西：训练一个小 AI', en: 'Teach a computer to see: train a tiny AI' },
-      learn: {
-        zh: ['AI 是怎么「学」的：例子越多越准', '用摄像头教电脑认出手势或小东西', '为什么 AI 有时会认错'],
-        en: ['How AI “learns”: more examples, better guesses', 'Using the camera to teach it gestures or objects', 'Why AI sometimes gets it wrong'],
-      },
-      make: { zh: '一个能认出石头剪刀布的小程序', en: 'A little program that recognises rock-paper-scissors' },
-      bring: { zh: ['有摄像头的电脑或平板', '3 样小东西（比如笔、橡皮、小玩具）'], en: ['A laptop or tablet with a camera', '3 small objects (e.g. pen, eraser, small toy)'] },
-    },
-    {
-      title: { zh: '用 AI 做一个小网页或小游戏', en: 'Build a mini website or game with AI' },
-      learn: {
-        zh: ['跟 AI 说清楚想做什么', '看懂一点点网页代码，自己改颜色和文字', '测试、找问题、再改'],
-        en: ['Telling AI exactly what you want to build', 'Reading a little web code and changing colours and words', 'Testing, finding problems, fixing them'],
-      },
-      make: { zh: '自己的小网页或小测验游戏', en: 'Their own mini website or quiz game' },
-      bring: { zh: ['这一堂最好带电脑（平板打字不方便）'], en: ['A laptop is best for this one (typing on a tablet is hard)'] },
-    },
-    {
-      title: { zh: 'AI 安全 + 作品展示', en: 'Staying safe with AI + showcase' },
-      learn: {
-        zh: ['不把名字、地址、照片告诉 AI', '怎么判断网上看到的是不是真的', '整理作品，讲给大家听'],
-        en: ['Never giving AI your name, address or photos', 'Checking whether something online is real', 'Putting work together and presenting it'],
-      },
-      make: { zh: '作品集 + 一次小小的展示', en: 'A portfolio + a short presentation' },
-      bring: { zh: [], en: [] },
+      make: { zh: '一个爸爸妈妈用得上的小工具', en: 'A little helper Mum and Dad can really use' },
+      bring: { zh: ['爸爸妈妈想省时间的一件事'], en: ['One thing Mum or Dad wants to spend less time on'] },
     },
   ],
 };
@@ -132,7 +117,7 @@ window.AI_COURSE = {
       eyebrow: '小班 AI 课',
       navLessons: '课程', navBook: '报名',
       title: '孩子的 AI 课',
-      tagline: '用 AI 画画、写故事、做小游戏',
+      tagline: '用 AI 做出自己的游戏、网站和小工具',
       facts: (a, h, m) => [`${a} 岁`, `每堂 ${h} 小时`, `一班最多 ${m} 人`],
       starts: (d) => `${d} 开课`, datesTitle: '上课日期',
       ctaBook: '填有空的时间', ctaLessons: '看每堂课学什么',
@@ -192,7 +177,7 @@ window.AI_COURSE = {
       eyebrow: 'Small-group AI course',
       navLessons: 'Lessons', navBook: 'Book',
       title: 'AI for Kids',
-      tagline: 'Make art, stories and mini games with AI',
+      tagline: 'Build your own games, websites and helpers with AI',
       facts: (a, h, m) => [`Ages ${a}`, `${h} hours a lesson`, `Up to ${m} per class`],
       starts: (d) => `Starts ${d}`, datesTitle: 'Lesson dates',
       ctaBook: 'Pick your times', ctaLessons: 'See the lessons',
@@ -464,7 +449,7 @@ window.AI_COURSE = {
       <p class="note">${t('draft')}</p>
       <div class="lessons">${C.lessons.map((l, i) => {
         const extra = pick(l.bring) || [];
-        return `<article class="lesson"><img src="img/lesson${i + 1}.webp" width="800" height="597" alt="" loading="lazy">
+        return `<article class="lesson"><img src="img/${l.img}.webp" width="800" height="597" alt="" loading="lazy">
           <div class="num">${t('lessonN')(i + 1)}</div>
           <h3>${esc(pick(l.title))}</h3>
           <p class="make"><b>${t('make')}</b> ${esc(pick(l.make))}</p>
