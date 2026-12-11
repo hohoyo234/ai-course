@@ -7,7 +7,7 @@
   <meta name="claude:search" content="A bilingual Chinese and English page for an AI course for children aged 10 to 15: what each lesson teaches, what to bring, and a form where parents tick the weekly times their child is free. Clean white layout with soft colour accents. Preview copy: answers stay in the viewer's own browser.">
   <meta name="description" content="10–15 岁孩子的 AI 课：每堂课学什么、要带什么，家长在线填有空的时间。">
   <meta name="robots" content="noindex">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <div class="wrap">
@@ -159,9 +159,9 @@ window.AI_COURSE = {
       demoOff: '报名还没开放。',
       demoOn: '演示版：资料只存在这台设备上。',
       thanksTitle: '收到了，谢谢！',
-      thanks: '请保存这个链接，用来改时间、看上课时间。',
+      thanks: '请保存这个链接，用来改时间、看上课时间。不要发给别人。',
       copy: '复制链接', copied: '已复制',
-      mineTitle: '我的报名', minePicks: '我选的时间', copyMine: '复制我的链接',
+      mineTitle: '我的报名', minePicks: '我选的时间', picked: '选的时间', easy: '好记的链接', easyHint: '只能看名字和上课时间，不能改。', peekHint: '要改时间，请用报名时保存的链接。', copyMine: '复制我的链接',
       mineWaiting: '还在排，排好会显示在这里。',
       mineSession: '排好了，上课时间：',
       mineNotPlaced: '这次没排进去，Jane 老师会联系您。',
@@ -219,9 +219,9 @@ window.AI_COURSE = {
       demoOff: 'Booking isn’t open yet.',
       demoOn: 'Demo: answers stay on this device.',
       thanksTitle: 'Got it, thank you!',
-      thanks: 'Keep this link to change times or see your class.',
+      thanks: 'Keep this link private. Use it to change times or see your class.',
       copy: 'Copy link', copied: 'Copied',
-      mineTitle: 'My booking', minePicks: 'Times I picked', copyMine: 'Copy my link',
+      mineTitle: 'My booking', minePicks: 'Times I picked', picked: 'Times picked', easy: 'Easy link', easyHint: 'Shows the name and class time only. It can’t change anything.', peekHint: 'To change times, use the link you saved when booking.', copyMine: 'Copy my link',
       mineWaiting: 'Still planning — your time will show here.',
       mineSession: 'All set — class time:',
       mineNotPlaced: 'Not placed this time — Jane will be in touch.',
@@ -325,6 +325,7 @@ window.AI_COURSE = {
       if (!r) return null;
       return { ...clean(r), session: sessionOf(db.plan, r.id), published: !!db.plan };
     },
+    async peek() { return null; },
     async update(token, d) {
       const db = load(); const r = (db.signups || []).find(x => x.token === token);
       if (r) { Object.assign(r, clean(d)); save(db); }
@@ -376,6 +377,7 @@ window.AI_COURSE = {
   const supa = {
     submit: (d) => rpc('course_submit', { p: clean(d) }),
     mine: (token) => rpc('course_mine', { p_token: token }),
+    peek: (code) => rpc('course_peek', { p_code: code }),
     update: (token, d) => rpc('course_update', { p_token: token, p: clean(d) }),
     remove: (token) => rpc('course_delete', { p_token: token }),
     async adminSession() {
@@ -422,9 +424,17 @@ window.AI_COURSE = {
     if (m) { try { localStorage.setItem('aiCourseToken', m[1]); } catch (e) {} return m[1]; }
     try { return localStorage.getItem('aiCourseToken'); } catch (e) { return null; }
   };
+  // The easy link is /#abbylee6888 (child's name + last 4 of the phone). It is
+  // guessable, so the database gives it only the name and times.
+  const readCode = () => {
+    let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
+    return /^[^=&#/]{1,60}\d{4}$/.test(h) ? h : '';
+  };
+  window.addEventListener('hashchange', () => { if (readCode() || /[#&]t=/.test(location.hash)) location.reload(); });
+  const easyHtml = (m) => m && m.code ? `<h4 class="subhead">${t('easy')}</h4><p class="picks easy">${esc(location.host + location.pathname)}#${esc(m.code)}</p><p class="hint">${t('easyHint')}</p>` : '';
   const linkFor = (tok) => `${location.origin}${location.pathname}#t=${tok}`;
 
-  const state = { token: readToken(), view: 'form', mine: null, err: '', options: [] };
+  const state = { token: readToken(), code: readCode(), view: 'form', mine: null, err: '', options: [] };
   // "12月16日 周三 下午 1:00 – 下午 3:30"
   const optLabel = (o) => `${U.dateLabel(U.parseDate(o.date))} ${U.time(o.start)} – ${U.time(o.end)}`;
 
@@ -496,7 +506,16 @@ window.AI_COURSE = {
     const banner = S.mode === 'demo' ? `<p class="note">${S.canSubmit ? t('demoOn') : t('demoOff')}</p>` : '';
     if (state.view === 'thanks') {
       return `${banner}<div class="card"><div class="okbox"><b>${t('thanksTitle')}</b></div><p>${t('thanks')}</p>
-        <div class="linkbox"><input type="text" readonly id="mylink" value="${esc(linkFor(state.token))}"><button type="button" id="copy">${t('copy')}</button></div></div>`;
+        <div class="linkbox"><input type="text" readonly id="mylink" value="${esc(linkFor(state.token))}"><button type="button" id="copy">${t('copy')}</button></div>${easyHtml(state.mine)}</div>`;
+    }
+    if (state.view === 'peek') {
+      const m = state.mine, dates = m.session && m.session.date ? U.lessonDates(m.session.date, m.session.day, C.lessons.length) : [];
+      return `<div class="card"><h3>${esc(m.child_name)}</h3>${m.session ? `<div class="okbox">${t('mineSession')}<br><b style="font-size:19px">${esc(U.span(m.session))}</b></div>
+        <h4 class="subhead">${t('datesTitle')}</h4><p class="picks">${dates.map(d => esc(U.dateLabel(d))).join('<br>')}</p>`
+        : `<div class="okbox wait">${m.published ? t('mineNotPlaced') : t('mineWaiting')}</div>
+        <h4 class="subhead">${t('picked')}</h4><p class="picks">${state.options.filter(o => ((m.avail && m.avail.picks) || []).includes(o.id)).map(o => esc(optLabel(o))).join('<br>')}</p>`}
+        <p class="hint" style="margin-top:18px">${t('peekHint')}</p></div>
+        <p><button type="button" class="link" id="another">${t('another')}</button></p>`;
     }
     if (state.view === 'mine' && state.mine) {
       const m = state.mine;
@@ -508,6 +527,7 @@ window.AI_COURSE = {
         <h4 class="subhead">${t('minePicks')}</h4><p class="picks">${state.options.filter(o => ((m.avail && m.avail.picks) || []).includes(o.id)).map(o => esc(optLabel(o))).join('<br>')}</p>
         <input type="text" readonly id="mylink" class="off" tabindex="-1" aria-hidden="true" value="${esc(linkFor(state.token))}">
         <div class="row"><button type="button" class="primary" id="copy">${t('copyMine')}</button><button type="button" id="edit">${t('edit')}</button></div>
+        ${easyHtml(m)}
         <button type="button" class="link danger" id="del">${t('del')}</button></div>
         <p><button type="button" class="link" id="another">${t('another')}</button></p>`;
     }
@@ -528,16 +548,16 @@ window.AI_COURSE = {
     document.getElementById('navBring').textContent = t('bringTitle');
     document.getElementById('navBook').textContent = t('navBook');
     document.getElementById('foot').textContent = t('footer');
-    const own = state.view === 'mine' || state.view === 'edit';
+    const own = ['mine', 'edit', 'peek'].includes(state.view);
     const book = `<section id="book" class="cut"><h2>${own ? t('mineTitle') : t('formTitle')}</h2><div id="bookBody">${bookHtml()}</div></section>`;
     const rest = hero() + window.CourseFun.gameHtml() + lessons();
     // A parent opening their own link sees their booking first.
-    app.innerHTML = (own ? book + rest : rest + book) + privacy();
+    app.innerHTML = (own || state.view === 'gone' ? book + rest : rest + book) + privacy();
     wireBook();
   }
   function renderBook() {
     document.getElementById('bookBody').innerHTML = bookHtml();
-    document.querySelector('#book h2').textContent = state.view === 'mine' || state.view === 'edit' ? t('mineTitle') : t('formTitle');
+    document.querySelector('#book h2').textContent = ['mine', 'edit', 'peek'].includes(state.view) ? t('mineTitle') : t('formTitle');
     wireBook();
   }
 
@@ -594,6 +614,7 @@ window.AI_COURSE = {
         state.mine = await S.mine(state.token); state.view = 'mine';
       } else {
         state.token = await S.submit(d);
+        try { state.mine = await S.mine(state.token); } catch (e2) { state.mine = null; }
         try { localStorage.setItem('aiCourseToken', state.token); } catch (e2) {}
         try { history.replaceState(null, '', `#t=${state.token}`); } catch (e2) {}
         state.view = 'thanks'; window.CourseFun.confetti(btn);
@@ -610,7 +631,9 @@ window.AI_COURSE = {
 
   async function start() {
     try { state.options = (await S.options()) || []; } catch (e) { state.options = []; }
-    if (state.token) {
+    if (state.code) {
+      try { state.mine = await S.peek(state.code); state.view = state.mine ? 'peek' : 'gone'; } catch (e) { state.view = 'gone'; }
+    } else if (state.token) {
       try {
         state.mine = await S.mine(state.token);
         state.view = state.mine ? 'mine' : 'gone';

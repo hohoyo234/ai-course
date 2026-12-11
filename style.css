@@ -155,3 +155,5 @@ footer { background: var(--navy); color: var(--white); padding: 36px var(--gutte
 .off { position: absolute !important; left: -9999px; width: 1px !important; }
 #del { margin-top: 18px; }
 #another { margin-top: 8px; }
+.easy { overflow-wrap: anywhere; color: var(--blue); font-size: 18px; }
+#del { display: block; }
