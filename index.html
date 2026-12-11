@@ -14,7 +14,7 @@
   <meta property="og:type" content="website">
   <meta name="description" content="10–15 岁孩子的 AI 课：每堂课学什么、要带什么，家长在线填有空的时间。">
   <meta name="robots" content="noindex">
-  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
   <div class="wrap">
@@ -555,7 +555,7 @@ window.AI_COURSE = {
     document.getElementById('navBook').textContent = t('navBook');
     document.getElementById('foot').innerHTML = `${t('footer')} <a href="mailto:zxinyu805@gmail.com">zxinyu805@gmail.com</a>`;
     const own = ['mine', 'edit', 'peek'].includes(state.view);
-    const book = `<section id="book" class="cut"><h2>${own ? t('mineTitle') : t('formTitle')}</h2><div id="bookBody">${bookHtml()}</div></section>`;
+    const book = `<section id="book" class="cut"><h2>${own ? t('mineTitle') : t('formTitle')}</h2><div id="bookBody">${bookHtml()}</div><div class="side l" aria-hidden="true"><img src="img/side-left.webp" alt=""></div><div class="side r" aria-hidden="true"><img src="img/side-right.webp" alt=""></div></section>`;
     const rest = hero() + window.CourseFun.gameHtml() + lessons();
     // A parent opening their own link sees their booking first.
     app.innerHTML = (own || state.view === 'gone' ? book + rest : rest + book) + privacy();

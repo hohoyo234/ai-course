@@ -2,7 +2,7 @@
 @font-face { font-family: "Kid"; src: url(img/fredoka.woff2) format("woff2"); font-weight: 300 700; font-display: swap; unicode-range: U+0020-007E, U+00B7, U+2013-2026; }
 @font-face { font-family: "Kid"; src: url(img/kuaile.woff2) format("woff2"); font-weight: 300 700; font-display: swap; unicode-range: U+3000-FFEF; }
 :root {
-  --navy: #17245c; --blue: #2456c8; --sun: #fcbb34; --lemon: #f8f0a0; --paper: #fffdf8; --white: #ffffff;
+  --navy: #17245c; --blue: #1e5cc9; --sun: #fcbb34; --lemon: #f8f0a0; --paper: #fffdf8; --white: #ffffff;
   --muted: #51597c; --line: #d9dcea; --ok: #14683a; --ok-soft: #e4f5ea; --bad: #b3261e;
   --r: 20px; --gutter: max(20px, calc(50% - 560px));
   color-scheme: light;
@@ -192,3 +192,14 @@ footer { background: var(--navy); color: var(--white); padding: 36px var(--gutte
 .done img { aspect-ratio: 2 / 1; object-fit: cover; object-position: 50% 45%; }
 @media (min-width: 700px) { .done img { aspect-ratio: 12 / 5; object-position: 50% 40%; } }
 footer a { color: inherit; overflow-wrap: anywhere; }
+
+/* wide screens: two children walk along beside the booking card */
+#book { position: relative; } #bookBody { position: relative; z-index: 1; }
+.side { display: none; }
+@media (min-width: 1180px) {
+  .side { display: block; position: absolute; top: 130px; bottom: 70px; width: 230px; pointer-events: none; }
+  .side.l { right: calc(50% + 366px); } .side.r { left: calc(50% + 366px); }
+  .side img { position: sticky; top: 110px; display: block; width: 100%; height: auto; -webkit-mask: linear-gradient(90deg, transparent, #000 8% 92%, transparent); mask: linear-gradient(90deg, transparent, #000 8% 92%, transparent); }
+}
+@media (min-width: 1360px) { .side { width: 280px; } }
+@media (min-width: 1600px) { .side { width: 330px; } .side.l { right: calc(50% + 410px); } .side.r { left: calc(50% + 410px); } }
