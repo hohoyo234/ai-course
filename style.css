@@ -190,5 +190,5 @@ footer { background: var(--navy); color: var(--white); padding: 36px var(--gutte
 #bookBody > .note { text-align: center; }
 
 .done img { aspect-ratio: 2 / 1; object-fit: cover; object-position: 50% 45%; }
-@media (min-width: 700px) { .done img { aspect-ratio: 3 / 1; object-position: 50% 52%; } }
+@media (min-width: 700px) { .done img { aspect-ratio: 12 / 5; object-position: 50% 40%; } }
 footer a { color: inherit; overflow-wrap: anywhere; }
