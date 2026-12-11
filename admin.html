@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AI 课老师后台预览</title>
+  <title>AI 课老师后台</title>
   <meta name="claude:search" content="Teacher side of an AI course booking page: teachers enter their own free times, see bookings, press one button to plan weekly class times of up to eight children, and copy a message for a group chat. Preview copy with sample students.">
   <meta name="robots" content="noindex, nofollow">
   <style>
@@ -239,7 +239,7 @@ window.AI_COURSE = {
   //              parent can think they booked when nothing was sent.
   // 'supabase' = answers go to the database. Switch to this only after
   //              supabase/ai-course-setup.sql has been run.
-  backend: 'demo',
+  backend: 'supabase',
 
   // Class times offered until the teachers save their own on the teachers'
   // page. Jane, 2026-12-10: next Wednesday from 1:00 (Tuesday 5pm is too late).
@@ -319,8 +319,6 @@ window.AI_COURSE = {
     },
   ],
 };
-
-window.AI_COURSE.previewDemo = true;
 
 </script>
   <script>
@@ -2881,11 +2879,12 @@ var qrcode = function() {
 }));
 
 </script>
+  <script src="supabase-2.117.2.js"></script>
   <script>
 /* ===== AI course: where answers are kept =====
    Two backends with the same calls:
    - demo:     this browser's localStorage, for trying the page out
-   - supabase: the Kitchen Jarvis Supabase project, through the functions in
+   - supabase: the ai-course Supabase project, through the functions in
                supabase/ai-course-setup.sql. Parents never read a table: they
                hold a secret link (their "token") that opens only their own row.
 */
@@ -2893,8 +2892,8 @@ var qrcode = function() {
   const C = window.AI_COURSE;
   // Public front-end values, the same as js/supa.js (safe to ship; access is
   // decided by the database functions, not by hiding these).
-  const SUPA_URL = 'https://gopluilwaltawempixeg.supabase.co';
-  const SUPA_ANON = '';
+  const SUPA_URL = 'https://oouhpajqcmhwgmfysucg.supabase.co';
+  const SUPA_ANON = 'sb_publishable_InEv170RLdjq56KUclCrvg_DNt3ABb8';
 
   const host = location.hostname;
   const isTestHost = host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host.endsWith('.vercel.app');

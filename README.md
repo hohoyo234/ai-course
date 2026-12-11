@@ -1,6 +1,6 @@
-# AI 课 · AI for Kids（演示版）
+# AI 课 · AI for Kids
 
 - 家长页面：index.html
-- 老师后台：admin.html
+- 老师后台：admin.html（要登录）
 
-演示版：填的资料只存在自己的浏览器里，不会发给任何人。
+报名存在 Supabase 数据库里，只有老师名单里的账号看得到。
