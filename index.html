@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AI 课</title>
-  <meta name="claude:search" content="A bilingual Chinese and English page for an AI course for children aged 10 to 15: what each lesson teaches, what to bring, and a form where parents tick the weekly times their child is free. Clean white layout with soft colour accents. Preview copy: answers stay in the viewer's own browser.">
+  <link rel="icon" href="img/rock.webp" type="image/webp">
   <meta name="description" content="10–15 岁孩子的 AI 课：每堂课学什么、要带什么，家长在线填有空的时间。">
   <meta name="robots" content="noindex">
   <link rel="stylesheet" href="style.css?v=4">
@@ -557,7 +557,7 @@ window.AI_COURSE = {
   }
   function renderBook() {
     document.getElementById('bookBody').innerHTML = bookHtml();
-    document.querySelector('#book h2').textContent = ['mine', 'edit', 'peek'].includes(state.view) ? t('mineTitle') : t('formTitle');
+    document.querySelector('#book h2').textContent = ['thanks', 'mine', 'edit', 'peek'].includes(state.view) ? t('mineTitle') : t('formTitle');
     wireBook();
   }
 

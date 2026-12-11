@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AI 课老师后台</title>
-  <meta name="claude:search" content="Teacher side of an AI course booking page: teachers enter their own free times, see bookings, press one button to plan weekly class times of up to eight children, and copy a message for a group chat. Preview copy with sample students.">
+  <link rel="icon" href="img/rock.webp" type="image/webp">
   <meta name="robots" content="noindex, nofollow">
   <link rel="stylesheet" href="admin.css?v=2">
 </head>
@@ -2879,7 +2879,7 @@ var qrcode = function() {
 
       <section><h2>5. 二维码</h2><div class="card grid2">
         <div><label class="top" for="qrurl">家长页面网址</label>
-          <input type="text" id="qrurl" value="${esc(location.href.replace(/admin\.html.*$/, ''))}">
+          <input type="text" id="qrurl" value="${esc(location.href.replace(/admin(\.html)?([?#].*)?$/, ''))}">
           <p class="hint">换网址就改这里。</p>
           <button type="button" id="qrdl">下载二维码图片</button></div>
         <div id="qr"></div></div></section>
@@ -3076,7 +3076,7 @@ var qrcode = function() {
   }
 
   function drawQr() {
-    const url = document.getElementById('qrurl').value.trim() || location.href.replace(/admin\.html.*$/, '');
+    const url = document.getElementById('qrurl').value.trim() || location.href.replace(/admin(\.html)?([?#].*)?$/, '');
     const q = window.qrcode(0, 'M'); q.addData(url); q.make();
     const n = q.getModuleCount(), scale = 8, pad = 4, size = (n + pad * 2) * scale;
     const c = document.createElement('canvas'); c.width = c.height = size;
