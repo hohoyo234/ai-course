@@ -3,16 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AI 课</title>
-  <link rel="icon" href="img/rock.webp" type="image/webp">
+  <title>孩子的 AI 课 · AI for Kids</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="img/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <meta property="og:title" content="孩子的 AI 课 · AI for Kids">
+  <meta property="og:description" content="用 AI 画画、写故事、做小游戏。10–15 岁，小班上课。">
+  <meta property="og:image" content="https://course.fliptus.com/img/share.jpg">
+  <meta property="og:url" content="https://course.fliptus.com/">
+  <meta property="og:type" content="website">
   <meta name="description" content="10–15 岁孩子的 AI 课：每堂课学什么、要带什么，家长在线填有空的时间。">
   <meta name="robots" content="noindex">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
   <div class="wrap">
     <header class="top">
-      <span class="brand"><span class="dot"></span><span id="brandName"></span></span>
+      <span class="brand"><img src="img/logo.webp" alt="" height="40"><span id="brandName"></span></span>
       <nav class="links"><a class="opt" href="#lessons" id="navLessons"></a><a class="opt" href="#bring" id="navBring"></a><a href="#book" id="navBook"></a><button id="langBtn" type="button"></button></nav>
     </header>
     <main id="app"></main>
@@ -135,7 +142,7 @@ window.AI_COURSE = {
         ['自动排课', '系统找出大家都能来的时间。'],
         ['看结果', '用自己的链接看上课时间。'],
       ],
-      draft: '草稿，以 Jane 老师确认为准。',
+      draft: '课程内容可能会微调。',
       lessonsTitle: '每堂课学什么',
       lessonN: (n) => `第 ${n} 堂`,
       learn: '学什么', make: '做出', bring: '要带', bringExtra: '另外带',
@@ -195,7 +202,7 @@ window.AI_COURSE = {
         ['We plan it', 'We find a time that suits everyone.'],
         ['See your time', 'Open your link to see it.'],
       ],
-      draft: 'Draft — to be confirmed by Jane.',
+      draft: 'Lesson content may change slightly.',
       lessonsTitle: 'What each lesson covers',
       lessonN: (n) => `Lesson ${n}`,
       learn: 'Learn', make: 'Make', bring: 'Bring', bringExtra: 'Also bring',

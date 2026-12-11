@@ -157,3 +157,7 @@ footer { background: var(--navy); color: var(--white); padding: 36px var(--gutte
 #another { margin-top: 8px; }
 .easy { overflow-wrap: anywhere; color: var(--blue); font-size: 18px; }
 #del { display: block; }
+
+/* logo */
+.brand { display: inline-flex; align-items: center; gap: 10px; }
+.brand img { height: 40px; width: auto; display: block; }
