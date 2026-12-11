@@ -160,3 +160,11 @@ footer { background: var(--navy); color: var(--white); padding: 36px var(--gutte
 /* logo */
 .brand { display: inline-flex; align-items: center; gap: 10px; }
 .brand img { height: 40px; width: auto; display: block; }
+.lesson h3 { margin-top: 22px; }
+
+/* booking done */
+.done { text-align: center; }
+.done img { height: 84px; width: auto; margin-bottom: 12px; }
+.done > p { max-width: 24em; margin: 18px auto; }
+.done .okbox { font-size: 19px; }
+#bookBody .done p > button.link { color: var(--blue); }

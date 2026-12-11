@@ -3012,7 +3012,6 @@ var qrcode = function() {
     }
     const sessions = r.sessions.map((s, i) => `<div class="card session${s.students.length < C.idealMinClass ? ' small' : ''}">
         <h3>第 ${i + 1} 班：${esc(when(s))}</h3>
-        <div class="hint">${datesLine(s)}</div>
         <div>${s.students.length} 人：${s.students.map(id => esc(nameOf(id))).join('、')}</div>
         ${s.students.length < C.idealMinClass ? `<div class="hint">人数少于 ${C.idealMinClass} 人</div>` : ''}
       </div>`).join('');
@@ -3046,16 +3045,10 @@ var qrcode = function() {
 
   // "12月16日 周三起，每周 下午 1:00 – 下午 3:30"
   const when = (s) => `${U.dateLabel(U.parseDate(s.date))}起，每周 ${U.time(s.start)} – ${U.time(s.end)}`;
-  // "12/16、12/23 … 1/20（共 6 堂）"
-  function datesLine(s) {
-    const ds = U.lessonDates(s.date, s.day, C.lessons.length);
-    return `${ds.map(d => `${d.getMonth() + 1}/${d.getDate()}`).join('、')}（共 ${ds.length} 堂）`;
-  }
   function wechatText(r) {
     const lines = ['AI 课上课时间', ''];
     r.sessions.forEach((s, i) => {
       lines.push(`第 ${i + 1} 班 ${when(s)}`);
-      lines.push('  ' + datesLine(s));
       lines.push('  ' + s.students.map(nameOf).join('、'));
     });
     lines.push('', '每堂课要带：' + C.bringAlways.zh.join('、'));

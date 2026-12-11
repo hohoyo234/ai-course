@@ -14,7 +14,7 @@
   <meta property="og:type" content="website">
   <meta name="description" content="10–15 岁孩子的 AI 课：每堂课学什么、要带什么，家长在线填有空的时间。">
   <meta name="robots" content="noindex">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
   <div class="wrap">
@@ -119,8 +119,8 @@ window.AI_COURSE = {
       title: '孩子的 AI 课',
       tagline: '用 AI 做出自己的游戏、网站和小工具',
       facts: (a, h, m) => [`${a} 岁`, `每堂 ${h} 小时`, `一班最多 ${m} 人`],
-      starts: (d) => `${d} 开课`, datesTitle: '上课日期',
-      ctaBook: '填有空的时间', ctaLessons: '看每堂课学什么',
+      starts: (d) => `${d} 开课`, datesTitle: '第一次上课',
+      ctaBook: '填有空的时间', ctaLessons: '看看有什么课',
       howTitle: '怎么报名',
       how: [
         ['选时间', '从老师给的时间里勾。'],
@@ -128,8 +128,7 @@ window.AI_COURSE = {
         ['看结果', '用自己的链接看上课时间。'],
       ],
       draft: '课程内容可能会微调。',
-      lessonsTitle: '每堂课学什么',
-      lessonN: (n) => `第 ${n} 堂`,
+      lessonsTitle: '我们有什么课',
       learn: '学什么', make: '做出', bring: '要带', bringExtra: '另外带',
       bringTitle: '要带什么',
       bringAlwaysLabel: '每堂都带',
@@ -150,8 +149,8 @@ window.AI_COURSE = {
       errAvail: '请至少勾一个时间', errConsent: '请先勾选同意', errSave: '没保存成功，请再试一次：',
       demoOff: '报名还没开放。',
       demoOn: '演示版：资料只存在这台设备上。',
-      thanksTitle: '收到了，谢谢！',
-      thanks: '请保存这个链接，用来改时间、看上课时间。不要发给别人。',
+      thanksTitle: '报名成功！',
+      thanks: '老师排好课后，打开您的链接就看得到。请先保存好，不要发给别人。',
       copy: '复制链接', copied: '已复制',
       mineTitle: '我的报名', minePicks: '我选的时间', picked: '选的时间', easy: '好记的链接', easyHint: '只能看名字和上课时间，不能改。', peekHint: '要改时间，请用报名时保存的链接。', copyMine: '复制我的链接',
       mineWaiting: '还在排，排好会显示在这里。',
@@ -179,8 +178,8 @@ window.AI_COURSE = {
       title: 'AI for Kids',
       tagline: 'Build your own games, websites and helpers with AI',
       facts: (a, h, m) => [`Ages ${a}`, `${h} hours a lesson`, `Up to ${m} per class`],
-      starts: (d) => `Starts ${d}`, datesTitle: 'Lesson dates',
-      ctaBook: 'Pick your times', ctaLessons: 'See the lessons',
+      starts: (d) => `Starts ${d}`, datesTitle: 'First class',
+      ctaBook: 'Pick your times', ctaLessons: 'See what we teach',
       howTitle: 'How booking works',
       how: [
         ['Pick times', 'Tick the times that work.'],
@@ -188,8 +187,7 @@ window.AI_COURSE = {
         ['See your time', 'Open your link to see it.'],
       ],
       draft: 'Lesson content may change slightly.',
-      lessonsTitle: 'What each lesson covers',
-      lessonN: (n) => `Lesson ${n}`,
+      lessonsTitle: 'What we teach',
       learn: 'Learn', make: 'Make', bring: 'Bring', bringExtra: 'Also bring',
       bringTitle: 'What to bring',
       bringAlwaysLabel: 'Every lesson',
@@ -210,8 +208,8 @@ window.AI_COURSE = {
       errAvail: 'Please tick at least one time', errConsent: 'Please tick the agreement first', errSave: 'Couldn’t save — please try again: ',
       demoOff: 'Booking isn’t open yet.',
       demoOn: 'Demo: answers stay on this device.',
-      thanksTitle: 'Got it, thank you!',
-      thanks: 'Keep this link private. Use it to change times or see your class.',
+      thanksTitle: 'is booked in!',
+      thanks: 'Once we plan the class, your link will show it. Save it now, and keep it private.',
       copy: 'Copy link', copied: 'Copied',
       mineTitle: 'My booking', minePicks: 'Times I picked', picked: 'Times picked', easy: 'Easy link', easyHint: 'Shows the name and class time only. It can’t change anything.', peekHint: 'To change times, use the link you saved when booking.', copyMine: 'Copy my link',
       mineWaiting: 'Still planning — your time will show here.',
@@ -450,7 +448,6 @@ window.AI_COURSE = {
       <div class="lessons">${C.lessons.map((l, i) => {
         const extra = pick(l.bring) || [];
         return `<article class="lesson"><img src="img/${l.img}.webp" width="800" height="597" alt="" loading="lazy">
-          <div class="num">${t('lessonN')(i + 1)}</div>
           <h3>${esc(pick(l.title))}</h3>
           <p class="make"><b>${t('make')}</b> ${esc(pick(l.make))}</p>
           <details><summary>${t('learn')}</summary><ul>${pick(l.learn).map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>
@@ -461,7 +458,6 @@ window.AI_COURSE = {
     <section id="bring" class="pack"><h2>${t('bringTitle')}</h2>
       <ul class="bring-list">
         <li><span class="k">${t('bringAlwaysLabel')}</span><span>${always.map(esc).join(U.lang === 'zh' ? '、' : ', ')}</span></li>
-        ${C.lessons.map((l, i) => (pick(l.bring) || []).length ? `<li><span class="k">${t('lessonN')(i + 1)}</span><span>${(pick(l.bring)).map(esc).join(U.lang === 'zh' ? '、' : ', ')}</span></li>` : '').join('')}
       </ul>
     </section>
     <section class="place"><h2>${t('tbdTitle')}</h2><p>${t('tbd')}</p></section>`;
@@ -497,13 +493,18 @@ window.AI_COURSE = {
   function bookHtml() {
     const banner = S.mode === 'demo' ? `<p class="note">${S.canSubmit ? t('demoOn') : t('demoOff')}</p>` : '';
     if (state.view === 'thanks') {
-      return `${banner}<div class="card"><div class="okbox"><b>${t('thanksTitle')}</b></div><p>${t('thanks')}</p>
-        <div class="linkbox"><input type="text" readonly id="mylink" value="${esc(linkFor(state.token))}"><button type="button" id="copy">${t('copy')}</button></div>${easyHtml(state.mine)}</div>`;
+      const m = state.mine || {};
+      return `${banner}<div class="card done"><img src="img/icon-192.png" alt="" width="84" height="84"><h3>${esc(m.child_name)} ${t('thanksTitle')}</h3>
+        <div class="okbox">${t('minePicks')}<br><b>${state.options.filter(o => ((m.avail && m.avail.picks) || []).includes(o.id)).map(o => esc(optLabel(o))).join('<br>')}</b></div>
+        <p>${t('thanks')}</p>
+        <input type="text" readonly id="mylink" class="off" tabindex="-1" aria-hidden="true" value="${esc(linkFor(state.token))}">
+        <button type="button" class="primary big" id="copy">${t('copyMine')}</button>${easyHtml(m)}
+        <p><button type="button" class="link" id="another">${t('another')}</button></p></div>`;
     }
     if (state.view === 'peek') {
-      const m = state.mine, dates = m.session && m.session.date ? U.lessonDates(m.session.date, m.session.day, C.lessons.length) : [];
+      const m = state.mine, dates = m.session && m.session.date ? U.lessonDates(m.session.date, m.session.day, 1) : [];
       return `<div class="card"><h3>${esc(m.child_name)}</h3>${m.session ? `<div class="okbox">${t('mineSession')}<br><b style="font-size:19px">${esc(U.span(m.session))}</b></div>
-        <h4 class="subhead">${t('datesTitle')}</h4><p class="picks">${dates.map(d => esc(U.dateLabel(d))).join('<br>')}</p>`
+        <h4 class="subhead">${t('datesTitle')}</h4><p class="picks">${dates.map(d => esc(U.dateLabel(d))).join('')}</p>`
         : `<div class="okbox wait">${m.published ? t('mineNotPlaced') : t('mineWaiting')}</div>
         <h4 class="subhead">${t('picked')}</h4><p class="picks">${state.options.filter(o => ((m.avail && m.avail.picks) || []).includes(o.id)).map(o => esc(optLabel(o))).join('<br>')}</p>`}
         <p class="hint" style="margin-top:18px">${t('peekHint')}</p></div>
@@ -511,9 +512,9 @@ window.AI_COURSE = {
     }
     if (state.view === 'mine' && state.mine) {
       const m = state.mine;
-      const dates = m.session && m.session.date ? U.lessonDates(m.session.date, m.session.day, C.lessons.length) : [];
+      const dates = m.session && m.session.date ? U.lessonDates(m.session.date, m.session.day, 1) : [];
       const status = m.session ? `<div class="okbox">${t('mineSession')}<br><b style="font-size:19px">${esc(U.span(m.session))}</b></div>
-        ${dates.length ? `<h4 class="subhead" style="margin:16px 0 6px">${t('datesTitle')}</h4><ul class="bring-list">${dates.map((d, i) => `<li><span class="k">${t('lessonN')(i + 1)}</span><span>${esc(U.dateLabel(d))}</span></li>`).join('')}</ul>` : ''}`
+        ${dates.length ? `<h4 class="subhead">${t('datesTitle')}</h4><p class="picks">${esc(U.dateLabel(dates[0]))}</p>` : ''}`
         : `<div class="okbox wait">${m.published ? t('mineNotPlaced') : t('mineWaiting')}</div>`;
       return `${banner}<div class="card"><h3 style="margin-top:0">${esc(m.child_name)} · ${esc(m.age)}</h3>${status}
         <h4 class="subhead">${t('minePicks')}</h4><p class="picks">${state.options.filter(o => ((m.avail && m.avail.picks) || []).includes(o.id)).map(o => esc(optLabel(o))).join('<br>')}</p>
