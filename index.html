@@ -14,7 +14,7 @@
   <meta property="og:type" content="website">
   <meta name="description" content="10–15 岁孩子的 AI 课：每堂课学什么、要带什么，家长在线填有空的时间。">
   <meta name="robots" content="noindex">
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
   <div class="wrap">
@@ -122,7 +122,7 @@ window.AI_COURSE = {
       tagline: '用 AI 做出自己的游戏、网站和小工具',
       facts: (a, h, m) => [`${a} 岁`, `每堂 ${h} 小时`, `一班最多 ${m} 人`],
       starts: (d) => `${d} 开课`, datesTitle: '第一次上课',
-      ctaBook: '填有空的时间', ctaLessons: '看看有什么课',
+      ctaBook: '开始报名', ctaLessons: '看看有什么课',
       howTitle: '怎么报名',
       how: [
         ['选时间', '从老师给的时间里勾。'],
@@ -137,7 +137,7 @@ window.AI_COURSE = {
       bringExtraLabel: '有几堂课还要多带',
       tbdTitle: '地点和费用',
       tbd: '排好时间后通知。',
-      formTitle: '填有空的时间',
+      formTitle: '开始报名',
       formIntro: '不用填学校、住址，也不用照片。',
       childName: '孩子的名字或昵称', childNamePh: '例如 JJ',
       age: '年龄', agePh: '例如 12 岁', year: '年级', yearPh: '例如 Year 7',
@@ -181,7 +181,7 @@ window.AI_COURSE = {
       tagline: 'Build your own games, websites and helpers with AI',
       facts: (a, h, m) => [`Ages ${a}`, `${h} hours a lesson`, `Up to ${m} per class`],
       starts: (d) => `Starts ${d}`, datesTitle: 'First class',
-      ctaBook: 'Pick your times', ctaLessons: 'See what we teach',
+      ctaBook: 'Sign up', ctaLessons: 'See what we teach',
       howTitle: 'How booking works',
       how: [
         ['Pick times', 'Tick the times that work.'],
@@ -196,7 +196,7 @@ window.AI_COURSE = {
       bringExtraLabel: 'Some lessons also need',
       tbdTitle: 'Place and fees',
       tbd: 'We’ll let you know once times are set.',
-      formTitle: 'Pick your times',
+      formTitle: 'Sign up',
       formIntro: 'No school, address or photos needed.',
       childName: 'Child’s name or nickname', childNamePh: 'e.g. JJ',
       age: 'Age', agePh: 'e.g. 12', year: 'Year level', yearPh: 'e.g. Year 7',
@@ -401,7 +401,7 @@ window.AI_COURSE = {
 })();
 
 </script>
-  <script src="fun.js?v=1"></script>
+  <script src="fun.js?v=2"></script>
   <script>
 /* ===== AI course: the parents' page ===== */
 (function () {
@@ -504,7 +504,7 @@ window.AI_COURSE = {
     const banner = S.mode === 'demo' ? `<p class="note">${S.canSubmit ? t('demoOn') : t('demoOff')}</p>` : '';
     if (state.view === 'thanks') {
       const m = state.mine || {};
-      return `${banner}<div class="card done"><img src="img/icon-192.png" alt="" width="84" height="84"><h3>${esc(m.child_name)} ${t('thanksTitle')}</h3>
+      return `${banner}<div class="card done"><img src="img/party.webp" alt="" width="1000" height="747"><h3>${esc(m.child_name)} ${t('thanksTitle')}</h3>
         <div class="okbox">${t('minePicks')}<br><b>${state.options.filter(o => ((m.avail && m.avail.picks) || []).includes(o.id)).map(o => esc(optLabel(o))).join('<br>')}</b></div>
         <p>${t('thanks')}</p>
         <input type="text" readonly id="mylink" class="off" tabindex="-1" aria-hidden="true" value="${esc(linkFor(state.token))}">
@@ -639,7 +639,7 @@ window.AI_COURSE = {
         try { state.mine = await S.mine(state.token); } catch (e2) { state.mine = null; }
         try { localStorage.setItem('aiCourseToken', state.token); } catch (e2) {}
         try { history.replaceState(null, '', `#t=${state.token}`); } catch (e2) {}
-        state.view = 'thanks'; window.CourseFun.confetti(btn);
+        state.view = 'thanks'; window.CourseFun.celebrate();
       }
       state.err = ''; renderBook();
       document.getElementById('book').scrollIntoView();

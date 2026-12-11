@@ -70,9 +70,23 @@
     }
   }
 
+  // A booking went through: paper petals and confetti fall over the whole page.
+  function celebrate() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const colours = ['#2456c8', '#ef6351', '#7db65f', '#fcbb34', '#ffffff', '#17245c'], shapes = ['2px', '50%', '80% 0'];
+    for (let i = 0; i < 130; i++) {
+      const p = document.createElement('i'), size = 9 + Math.random() * 11, drift = (Math.random() - .5) * 260;
+      p.className = 'bit'; p.style.background = colours[i % 6]; p.style.borderRadius = shapes[i % 3];
+      p.style.width = size + 'px'; p.style.height = size * (i % 3 ? 1 : 1.5) + 'px'; p.style.left = Math.random() * 100 + 'vw'; p.style.top = '-30px';
+      document.body.append(p);
+      p.animate([{ transform: 'none', opacity: 1 }, { opacity: 1, offset: .8 }, { transform: `translate(${drift}px, 108vh) rotate(${360 + Math.random() * 900}deg)`, opacity: 0 }],
+        { duration: 2400 + Math.random() * 2200, delay: Math.random() * 900, easing: 'cubic-bezier(.3,.2,.6,1)', fill: 'backwards' }).onfinish = () => p.remove();
+    }
+  }
+
   document.addEventListener('click', (e) => {
     const h = e.target.closest('[data-hand]'); if (h) return play(+h.dataset.hand, h);
     const art = e.target.closest('.hero .art'); if (art) confetti(art);
   });
-  window.CourseFun = { gameHtml, confetti };
+  window.CourseFun = { gameHtml, confetti, celebrate };
 })();
